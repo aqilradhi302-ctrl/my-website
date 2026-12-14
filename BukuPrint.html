@@ -1,0 +1,1152 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>BukuPrint</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600;700&family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500;600&display=swap">
+<style>
+/* Layout: single column, sticky tab bar, cards for forms and financial tables.
+   Colour: cool paper + four CMYK inks (cyan, magenta, yellow, black "key") for sales types. */
+:root{
+  --bg:#f3f6f7; --surface:#ffffff; --ink:#13181c; --muted:#58656f; --line:#d8e0e4; --line-soft:#e9eff2;
+  --accent:#087ea6; --on-accent:#ffffff; --accent-soft:#dff1f8;
+  --cy:#00a3d9; --mg:#d4237c; --ye:#f2c200; --k:#2a3036;
+  --good:#17754a; --good-soft:#e1f3ea; --warn:#8f5400; --warn-soft:#fbefd9; --bad:#b83227; --bad-soft:#fbe7e4;
+  --f-display:'Bricolage Grotesque','IBM Plex Sans',system-ui,sans-serif;
+  --f-body:'IBM Plex Sans',system-ui,-apple-system,'Segoe UI',sans-serif;
+  --f-mono:'IBM Plex Mono',ui-monospace,Menlo,Consolas,monospace;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#0f1417; --surface:#161d21; --ink:#e7edf0; --muted:#93a1ab; --line:#2a343a; --line-soft:#212a2f;
+    --accent:#3bb8e0; --on-accent:#06222b; --accent-soft:#12303b;
+    --cy:#2db6e8; --mg:#ee4b9b; --ye:#f7cf2e; --k:#cfd6db;
+    --good:#4cc38a; --good-soft:#133125; --warn:#e6a23c; --warn-soft:#352810; --bad:#ef6b5b; --bad-soft:#3a1c18;
+    color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#0f1417; --surface:#161d21; --ink:#e7edf0; --muted:#93a1ab; --line:#2a343a; --line-soft:#212a2f;
+  --accent:#3bb8e0; --on-accent:#06222b; --accent-soft:#12303b;
+  --cy:#2db6e8; --mg:#ee4b9b; --ye:#f7cf2e; --k:#cfd6db;
+  --good:#4cc38a; --good-soft:#133125; --warn:#e6a23c; --warn-soft:#352810; --bad:#ef6b5b; --bad-soft:#3a1c18;
+  color-scheme:dark;
+}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--ink);font:400 14px/1.5 var(--f-body);
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));
+  -webkit-text-size-adjust:100%}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:10;background:var(--bg)}
+.wrap{max-width:1080px;margin:0 auto;padding-block:16px 48px}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+
+.top{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;padding-bottom:14px}
+.brand{display:flex;align-items:center;gap:12px;min-width:0}
+.brand svg{flex:none;color:var(--ink)}
+.brand h1{font:700 22px/1.1 var(--f-display);margin:0;letter-spacing:-.01em;overflow-wrap:anywhere;text-wrap:balance}
+.brand .sub{display:flex;align-items:center;gap:8px;color:var(--muted);font-size:12px;margin-top:4px}
+.bar4{display:flex;gap:2px}.bar4 i{display:block;width:12px;height:8px}
+.chip{font:500 12px/1 var(--f-mono);border:1px solid var(--line);border-radius:999px;padding:7px 11px;background:var(--surface);white-space:nowrap}
+
+nav{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;background:var(--bg);border-bottom:1px solid var(--line);margin-bottom:16px}
+nav .in{display:flex;gap:2px;overflow-x:auto;scrollbar-width:none}
+nav .in::-webkit-scrollbar{display:none}
+nav a{flex:none;padding:11px 13px;color:var(--muted);text-decoration:none;font-weight:500;border-bottom:2px solid transparent;margin-bottom:-1px;white-space:nowrap}
+nav a:hover{color:var(--ink)}
+nav a[aria-current="page"]{color:var(--ink);border-bottom-color:var(--accent)}
+
+.card{background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:16px;min-width:0}
+.card h2{font:700 18px/1.25 var(--f-display);margin:0 0 4px;text-wrap:balance}
+.card h3{font:600 12px/1.3 var(--f-body);text-transform:uppercase;letter-spacing:.07em;color:var(--muted);margin:0 0 10px}
+.muted{color:var(--muted)}
+.small{font-size:12px}
+.stack{display:grid;gap:16px}
+.g2{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,440px),1fr));gap:16px}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,200px),1fr));gap:12px}
+.kpi{background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:14px 16px;min-width:0}
+.kpi .l{font:600 11px/1.3 var(--f-body);text-transform:uppercase;letter-spacing:.07em;color:var(--muted)}
+.kpi .v{font:600 24px/1.2 var(--f-mono);margin-top:6px;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+.kpi .s{color:var(--muted);font-size:12px;margin-top:2px}
+.neg{color:var(--bad)}
+
+.note{display:flex;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap;background:var(--accent-soft);border:1px solid var(--line);border-radius:8px;padding:12px 14px;margin-bottom:16px}
+.note>div{flex:1 1 280px;min-width:0}
+
+.btn{font:500 14px/1 var(--f-body);border:1px solid var(--line);background:var(--surface);color:var(--ink);padding:11px 14px;border-radius:6px;cursor:pointer}
+.btn:hover{border-color:var(--muted)}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:var(--on-accent);font-weight:600}
+.btn.primary:hover{filter:brightness(1.07)}
+.btn.sm{padding:8px 11px;font-size:13px}
+.btn.danger{color:var(--bad)}
+.btn.armed{background:var(--bad);border-color:var(--bad);color:#fff}
+.actions{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:14px}
+
+label{display:block;font-weight:500;font-size:13px}
+label>span{display:block;margin-bottom:5px}
+input,select,textarea{width:100%;font:400 14px/1.3 var(--f-body);color:var(--ink);background:var(--surface);border:1px solid var(--line);border-radius:6px;padding:10px 11px;min-width:0}
+input[type=number],.num{font-variant-numeric:tabular-nums}
+input[type=checkbox]{width:auto;accent-color:var(--accent)}
+textarea{font-family:var(--f-mono);font-size:12px;min-height:110px;resize:vertical}
+.fgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:12px;margin-bottom:12px}
+.hint{color:var(--muted);margin:0 0 12px}
+.msg{margin:10px 0 0;min-height:20px;font-weight:500}
+.msg.bad{color:var(--bad)}
+.mrow{display:grid;grid-template-columns:1fr 1fr auto;gap:8px;padding:10px 0;border-top:1px solid var(--line-soft)}
+.mrow select{grid-column:1/-1}
+.mrow .btn{align-self:stretch}
+
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%}
+th{font:600 11px/1.3 var(--f-body);text-transform:uppercase;letter-spacing:.07em;color:var(--muted);text-align:left;padding:8px;border-bottom:1px solid var(--ink)}
+td{padding:7px 8px;border-bottom:1px solid var(--line-soft);vertical-align:top}
+th.r,td.r,td.num,th.num{text-align:right}
+td.num{font-family:var(--f-mono);font-variant-numeric:tabular-nums;white-space:nowrap}
+.tbl{min-width:520px}
+.fin{min-width:360px}
+.fin .head td{font:600 11px/1.3 var(--f-body);text-transform:uppercase;letter-spacing:.07em;color:var(--muted);padding-top:14px}
+.fin td.in{padding-left:24px}
+.fin tr.tot td{font-weight:600;border-top:1px solid var(--ink);border-bottom:0}
+.fin tr.grand td{font-weight:700;border-top:1px solid var(--ink);border-bottom:3px double var(--ink)}
+.stmt-h{text-align:center;margin-bottom:12px}
+.stmt-h b{display:block;font:700 17px/1.3 var(--f-display)}
+.stmt-h span{color:var(--muted);font-size:13px}
+
+.pill{display:inline-block;font:600 11px/1 var(--f-body);letter-spacing:.04em;text-transform:uppercase;padding:5px 9px;border-radius:999px;white-space:nowrap}
+.pill.ok{background:var(--good-soft);color:var(--good)}
+.pill.bad{background:var(--bad-soft);color:var(--bad)}
+.pill.warn{background:var(--warn-soft);color:var(--warn)}
+.rows{display:grid;gap:0}
+.rows>div{display:flex;justify-content:space-between;gap:12px;padding:9px 0;border-bottom:1px solid var(--line-soft);align-items:center}
+.rows>div:last-child{border-bottom:0}
+.rows dt{color:var(--muted)}
+.rows dd{margin:0;font-family:var(--f-mono);font-variant-numeric:tabular-nums;text-align:right}
+dl.rows{margin:0}
+
+.chart{position:relative;height:260px}
+.swatch{display:inline-block;width:10px;height:10px;margin-right:6px;vertical-align:baseline}
+
+.je td{border-bottom:0;padding-block:4px}
+.je tr.first td{padding-top:10px}
+.je .cr{padding-left:28px}
+.je .narr td{padding-bottom:10px;border-bottom:1px solid var(--line)}
+.narr-in{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;align-items:center;color:var(--muted);font-size:13px}
+.narr-in label{display:inline-flex;gap:6px;align-items:center;font-weight:400}
+.narr-in .acts{display:flex;gap:10px;align-items:center}
+.jt td{font-weight:600;border-top:1px solid var(--ink)}
+.tools{display:flex;gap:12px;flex-wrap:wrap;align-items:center;margin-bottom:12px}
+.tools input[type=search]{flex:1 1 220px}
+
+.t{min-width:560px}
+.t th{text-align:center}
+.t .acc{font:700 15px/1.3 var(--f-display);text-transform:none;letter-spacing:0;color:var(--ink);text-align:left;border-bottom:1px solid var(--line)}
+.t .acc small{font:400 12px var(--f-mono);color:var(--muted);margin-left:8px}
+.t td{padding:5px 8px;border-bottom:1px solid var(--line-soft)}
+.t .sep{border-left:2px solid var(--ink)}
+.t tr.sum td{font-weight:600;border-top:1px solid var(--ink);border-bottom:3px double var(--ink)}
+.t td.d{white-space:nowrap;color:var(--muted);font-family:var(--f-mono);font-size:12px;width:52px}
+.t td.rf{white-space:nowrap;color:var(--muted);font-family:var(--f-mono);font-size:12px}
+.oa-form{margin-top:14px;padding-top:12px;border-top:1px solid var(--line-soft)}
+.lgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,560px),1fr));gap:16px}
+
+.toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(env(safe-area-inset-bottom,0px) + 16px);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:6px;font-weight:500;z-index:20;max-width:calc(100% - 32px)}
+.toast[hidden]{display:none!important}
+@media (prefers-reduced-motion:no-preference){.card,.kpi{animation:fade .2s ease-out}}
+@keyframes fade{from{opacity:.4}to{opacity:1}}
+.printonly{display:none}
+.sheet{background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:20px;margin-top:16px}
+.sheet .card{border:0;padding:0;background:transparent}
+.sheet-foot{margin-top:36px;display:grid;grid-template-columns:repeat(3,1fr);gap:24px;font-size:12px;color:var(--muted)}
+.sheet-foot div{border-top:1px solid var(--ink);padding-top:6px}
+.sheet-gen{margin-top:16px;font-size:11px;color:var(--muted);text-align:right}
+.chk-list{display:grid;gap:12px}
+.chk-list label{display:flex;gap:10px;align-items:flex-start;font-weight:400;font-size:14px}
+.chk-list label input{margin-top:3px}
+.chk-list label>span{margin:0}
+.coa-row{display:grid;grid-template-columns:56px 1fr auto;gap:8px;align-items:center;padding:5px 0;border-bottom:1px solid var(--line-soft)}
+.coa-row .code{font:500 12px var(--f-mono);color:var(--muted)}
+.tag{font:500 11px/1 var(--f-body);color:var(--muted);border:1px solid var(--line);border-radius:999px;padding:5px 9px;white-space:nowrap}
+.prbar{display:flex;gap:10px;justify-content:flex-end;align-items:center;flex-wrap:wrap;margin:0 0 12px}
+.prbar a{color:var(--accent);font-size:13px}
+@page{size:A4;margin:14mm}
+@media print{
+  :root:root:root{--bg:#fff;--surface:#fff;--ink:#000;--muted:#333;--line:#999;--line-soft:#ccc;color-scheme:light;padding:0}
+  *{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  body{background:#fff!important;color:#000!important;padding:0!important;font-size:10.5pt}
+  body::before,.top,nav,.toast,.noprint,.note,.acts,.tools,.prbar{display:none!important}
+  .printonly{display:block!important}
+  .wrap{max-width:none;padding:0}
+  .stack{display:block}
+  .card,.sheet{border:0!important;border-radius:0!important;padding:0!important;background:#fff!important;animation:none!important}
+  .sheet{margin:0;break-after:page}
+  .sheet:last-child{break-after:auto}
+  .scroll{overflow:visible}
+  .tbl,.t,.fin{min-width:0!important}
+  tbody.je,tr{break-inside:avoid}
+  .lgrid{display:block}
+  .lgrid .card{break-inside:avoid;margin-bottom:14px}
+  .sheet-foot{break-inside:avoid}
+}
+
+/* Login and manual */
+#login{position:fixed;inset:0;z-index:30;background:var(--bg);display:grid;place-items:center;padding:calc(16px + env(safe-area-inset-top,0px)) 16px calc(16px + env(safe-area-inset-bottom,0px));overflow:auto}
+.login-card{width:100%;max-width:380px}
+.login-card .brand{margin-bottom:16px}
+.login-card .btn{width:100%;margin-top:4px}
+.login-msg{min-height:18px;margin:10px 0 0;color:var(--bad);font-size:13px}
+.manual ol,.manual ul{margin:0 0 4px;padding-left:20px}
+.manual li{margin:0 0 7px}
+.manual li:last-child{margin-bottom:0}
+.manual p{margin:0 0 10px}
+.mtable{width:100%;border-collapse:collapse;font-size:13px}
+.mtable th,.mtable td{text-align:left;vertical-align:top;padding:8px 10px 8px 0;border-bottom:1px solid var(--line-soft)}
+.mtable th{font:600 11px/1.3 var(--f-body);text-transform:uppercase;letter-spacing:.06em;color:var(--muted)}
+.mtable td:first-child{font-weight:600;white-space:nowrap;padding-right:14px}
+.mtable.wide td:first-child{white-space:normal}
+.mscroll{overflow-x:auto}
+.callout{background:var(--warn-soft);border:1px solid var(--line);border-radius:6px;padding:10px 12px;font-size:13px}
+@media print{#login,#logout{display:none!important}}
+</style>
+
+<div id="login" hidden>
+  <section class="card login-card">
+    <div class="brand">
+      <svg width="38" height="38" viewBox="0 0 38 38" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><circle cx="19" cy="19" r="9"/><line x1="19" y1="2" x2="19" y2="36"/><line x1="2" y1="19" x2="36" y2="19"/><circle cx="19" cy="19" r="2" fill="currentColor" stroke="none"/></svg>
+      <div><h1>BukuPrint</h1><div class="sub"><span class="bar4" aria-hidden="true"><i style="background:var(--cy)"></i><i style="background:var(--mg)"></i><i style="background:var(--ye)"></i><i style="background:var(--k)"></i></span><span>Log in to continue</span></div></div>
+    </div>
+    <form id="lgform" autocomplete="on">
+      <div class="fgrid" style="grid-template-columns:1fr;margin-bottom:8px">
+        <label><span>Username</span><input type="text" id="lg-u" name="username" autocomplete="username" autocapitalize="none" spellcheck="false" required></label>
+        <label><span>Password</span><input type="password" id="lg-p" name="password" autocomplete="current-password" required></label>
+      </div>
+      <button type="submit" class="btn primary">Log in</button>
+      <p class="login-msg" id="lg-msg" role="alert"></p>
+    </form>
+  </section>
+</div>
+
+<div class="wrap" id="app" hidden>
+  <header class="top">
+    <div class="brand">
+      <svg width="38" height="38" viewBox="0 0 38 38" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true">
+        <circle cx="19" cy="19" r="9"/><line x1="19" y1="2" x2="19" y2="36"/><line x1="2" y1="19" x2="36" y2="19"/><circle cx="19" cy="19" r="2" fill="currentColor" stroke="none"/>
+      </svg>
+      <div>
+        <h1 id="shopname">BukuPrint</h1>
+        <div class="sub"><span class="bar4" aria-hidden="true"><i style="background:var(--cy)"></i><i style="background:var(--mg)"></i><i style="background:var(--ye)"></i><i style="background:var(--k)"></i></span><span>Accounting app for a print shop</span></div>
+      </div>
+    </div>
+    <div style="display:flex;gap:8px;align-items:center"><span class="chip" id="period">-</span><button class="btn sm" id="logout" type="button">Log out</button></div>
+  </header>
+  <nav aria-label="Main menu"><div class="in" id="tabs"></div></nav>
+  <main id="view"></main>
+</div>
+<div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<script>
+'use strict';
+var KEY = 'bukuprint-v2';
+var MONTHS = ['January','February','March','April','May','June','July','August','September','October','November','December'];
+
+/* ---------- Chart of accounts ---------- */
+var BASE = [
+  {c:'1001',n:'Cash in Hand',t:'A',s:'dr'},
+  {c:'1002',n:'Bank',t:'A',s:'dr'},
+  {c:'1101',n:'Accounts Receivable',t:'A',s:'dr'},
+  {c:'1201',n:'Inventory (Paper, Ink & Toner)',t:'A',s:'dr'},
+  {c:'1501',n:'Equipment (Printing Machines)',t:'A',s:'dr'},
+  {c:'1502',n:'Accumulated Depreciation - Equipment',t:'A',s:'cr'},
+  {c:'2001',n:'Accounts Payable',t:'L',s:'cr'},
+  {c:'2101',n:'Bank Loan',t:'L',s:'cr'},
+  {c:'3001',n:'Capital',t:'E',s:'cr'},
+  {c:'3002',n:'Drawings',t:'E',s:'dr'},
+  {c:'4001',n:'Sales - Printing',t:'R',s:'cr'},
+  {c:'4002',n:'Sales - Photocopying',t:'R',s:'cr'},
+  {c:'4003',n:'Sales - Lamination & Binding',t:'R',s:'cr'},
+  {c:'4004',n:'Sales - Design & Others',t:'R',s:'cr'},
+  {c:'5001',n:'Cost of Sales',t:'K',s:'dr'},
+  {c:'6001',n:'Rent Expense',t:'X',s:'dr'},
+  {c:'6002',n:'Salaries & Wages',t:'X',s:'dr'},
+  {c:'6003',n:'Electricity & Water',t:'X',s:'dr'},
+  {c:'6004',n:'Internet & Telephone',t:'X',s:'dr'},
+  {c:'6005',n:'Repairs & Maintenance',t:'X',s:'dr'},
+  {c:'6006',n:'Transport & Postage',t:'X',s:'dr'},
+  {c:'6007',n:'Depreciation Expense',t:'X',s:'dr'},
+  {c:'6008',n:'Sundry Expenses',t:'X',s:'dr'}
+];
+/* Custom chart of accounts: built-in accounts + accounts the user adds (S.custom) + renamed labels (S.ren) */
+var CATS = {
+  R:{l:'Sales / income',t:'R',s:'cr'}, X:{l:'Operating expense',t:'X',s:'dr'}, K:{l:'Cost of sales',t:'K',s:'dr'},
+  CA:{l:'Current asset',t:'A',s:'dr'}, NCA:{l:'Non-current asset',t:'A',s:'dr'},
+  NCAC:{l:'Accumulated depreciation (deducted from an asset)',t:'A',s:'cr'},
+  CL:{l:'Current liability',t:'L',s:'cr'}, NCL:{l:'Non-current liability',t:'L',s:'cr'}, E:{l:'Equity',t:'E',s:'cr'}
+};
+var CATORDER = ['R','X','K','CA','NCA','NCAC','CL','NCL','E'];
+var CATSTART = {R:4005,X:6009,K:5002,CA:1301,NCA:1601,NCAC:1602,CL:2201,NCL:2102,E:3101};
+var BASEK = {'1001':'CA','1002':'CA','1101':'CA','1201':'CA','1501':'NCA','1502':'NCAC','2001':'CL','2101':'NCL','3001':'E','3002':'E','5001':'K'};
+['4001','4002','4003','4004'].forEach(function(c){ BASEK[c] = 'R'; });
+['6001','6002','6003','6004','6005','6006','6007','6008'].forEach(function(c){ BASEK[c] = 'X'; });
+var BASECOL = {'4001':'--cy','4002':'--mg','4003':'--ye','4004':'--k'};
+var EXTRACOL = ['#6a4c93','#2a9d8f','#e76f51','#8d99ae','#b5838d','#588157'];
+var ACC = [], BY = {}, REVCOL = {};
+var REV = [], EXP = [], EXPPAY = [], KOS = [], CAc = [], NCAc = [], NCACc = [], CLc = [], NCLc = [], Ec = [], OTH = [];
+function rebuildAcc(){
+  var ren = (S && S.ren) || {}, cu = (S && S.custom) || [];
+  ACC.length = 0; Object.keys(BY).forEach(function(k){ delete BY[k]; }); Object.keys(REVCOL).forEach(function(k){ delete REVCOL[k]; });
+  BASE.forEach(function(a){ ACC.push({c:a.c, n:ren[a.c] || a.n, t:a.t, s:a.s, k:BASEK[a.c], base:true}); });
+  cu.forEach(function(x){ var ct = CATS[x.k]; if (ct && !BY[x.c]) ACC.push({c:x.c, n:x.n, t:ct.t, s:ct.s, k:x.k, base:false}); });
+  ACC.sort(function(a, b){ return a.c < b.c ? -1 : a.c > b.c ? 1 : 0; });
+  ACC.forEach(function(a){ BY[a.c] = a; });
+  [REV,EXP,EXPPAY,KOS,CAc,NCAc,NCACc,CLc,NCLc,Ec,OTH].forEach(function(l){ l.length = 0; });
+  var n = 0;
+  ACC.forEach(function(a){
+    var k = a.k;
+    if (k === 'R'){ REV.push(a.c); REVCOL[a.c] = BASECOL[a.c] || EXTRACOL[n++ % EXTRACOL.length]; }
+    else if (k === 'X'){ EXP.push(a.c); if (a.c !== '6007') EXPPAY.push(a.c); }
+    else if (k === 'K') KOS.push(a.c);
+    else if (k === 'CA') CAc.push(a.c);
+    else if (k === 'NCA') NCAc.push(a.c);
+    else if (k === 'NCAC') NCACc.push(a.c);
+    else if (k === 'CL') CLc.push(a.c);
+    else if (k === 'NCL') NCLc.push(a.c);
+    else if (k === 'E' && a.c !== '3001' && a.c !== '3002') Ec.push(a.c);
+    if (a.c !== '1001' && a.c !== '1002') OTH.push(a.c);
+  });
+}
+function revColor(c){ var v = REVCOL[c] || '--accent'; return v.charAt(0) === '-' ? cssv(v) : v; }
+rebuildAcc();
+
+/* ---------- Pembantu ---------- */
+function $(s, r){ return (r || document).querySelector(s); }
+function esc(s){ return String(s).replace(/[&<>"']/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]; }); }
+function r2(x){ return Math.round((x + Number.EPSILON) * 100) / 100; }
+function num(v){ var n = parseFloat(v); return isFinite(n) ? r2(n) : 0; }
+function money(n){ var v = r2(n); var s = Math.abs(v).toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2}); return v < 0 ? '(' + s + ')' : s; }
+function fm(n){ return r2(n) === 0 ? '–' : money(n); }
+function rm(n){ return 'RM ' + money(n); }
+function pad(n){ return String(n).padStart(2,'0'); }
+function fd(iso){ return iso.slice(8,10) + '/' + iso.slice(5,7) + '/' + iso.slice(0,4); }
+function fds(iso){ return iso.slice(8,10) + '/' + iso.slice(5,7); }
+function lastDay(m){ return new Date(+m.slice(0,4), +m.slice(5,7), 0).getDate(); }
+function mLabel(m){ m = m || S.month; return MONTHS[+m.slice(5,7) - 1] + ' ' + m.slice(0,4); }
+function pct(a, b){ return b ? (a / b * 100).toFixed(1) + '%' : '–'; }
+var S = null;
+
+/* ---------- Sample data (print shop, October 2026) ---------- */
+function makeSeed(){
+  var month = '2026-10', id = 1, en = [];
+  function add(d, desc, ref, lines){
+    en.push({id:id++, date: month + '-' + pad(d), desc: desc, ref: ref, chk: false,
+      lines: lines.map(function(x){ return {a:x[0], dr:x[1] || 0, cr:x[2] || 0}; })});
+  }
+  var seedv = 20261001;
+  function rnd(){ seedv = (seedv * 1664525 + 1013904223) % 4294967296; return seedv / 4294967296; }
+  function q(v){ return Math.round(v * 2) / 2; }
+  for (var d = 1; d <= 31; d++){
+    if (new Date(2026, 9, d).getDay() === 0) continue;
+    var p = q(150 + rnd() * 110), f = q(80 + rnd() * 60), l = q(40 + rnd() * 45), g = rnd() < 0.4 ? q(60 + rnd() * 90) : 0;
+    var tot = p + f + l + g, bank = Math.round(tot * 0.3), cash = r2(tot - bank);
+    var ls = [['1001',cash,0],['1002',bank,0],['4001',0,p],['4002',0,f],['4003',0,l]];
+    if (g) ls.push(['4004',0,g]);
+    add(d, 'Daily sales (counter report)', 'DS-' + pad(d), ls);
+  }
+  add(1,  'Paid shop rent for October', 'RCT-101', [['6001',1200,0],['1002',0,1200]]);
+  add(3,  'Purchased A4 paper, ink and toner', 'INV-S-5521', [['1201',3200,0],['1002',0,3200]]);
+  add(6,  'Invoice: printing of programme books, Primary School', 'INV-2026-101', [['1101',850,0],['4001',0,850]]);
+  add(9,  'Deposit cash into bank', 'SLIP-0910', [['1002',2500,0],['1001',0,2500]]);
+  add(10, 'Purchased toner on credit from Maju Jaya Supplies', 'INV-S-5588', [['1201',1850,0],['2001',0,1850]]);
+  add(11, 'Monthly internet bill', 'BILL-1011', [['6004',129,0],['1002',0,129]]);
+  add(12, 'Received payment from receivable (last month)', 'RCT-102', [['1002',1200,0],['1101',0,1200]]);
+  add(14, 'Invoice: thesis binding, Study Centre', 'INV-2026-102', [['1101',620,0],['4003',0,620]]);
+  add(15, 'Photocopier servicing and spare parts', 'BILL-1015', [['6005',240,0],['1001',0,240]]);
+  add(17, 'Paid supplier (last month balance)', 'PV-1017', [['2001',1800,0],['1002',0,1800]]);
+  add(19, 'Deposit cash into bank', 'SLIP-1019', [['1002',2500,0],['1001',0,2500]]);
+  add(20, 'Postage and delivery of orders', 'RCT-103', [['6006',85.5,0],['1001',0,85.5]]);
+  add(22, 'Invoice: banner and flyer printing, Bina Jaya Sdn Bhd', 'INV-2026-103', [['1101',1150,0],['4001',0,1150]]);
+  add(24, 'Purchased A4 paper for cash', 'RCT-104', [['1201',600,0],['1001',0,600]]);
+  add(25, 'Received payment from Primary School', 'RCT-105', [['1002',850,0],['1101',0,850]]);
+  add(25, 'Bank loan instalment paid', 'PV-1025', [['2101',500,0],['1002',0,500]]);
+  add(27, 'Stationery and small items', 'RCT-106', [['6008',62,0],['1001',0,62]]);
+  add(28, 'Electricity and water bill', 'BILL-1028', [['6003',385.4,0],['1002',0,385.4]]);
+  add(28, 'Owner drawings', 'PV-1028', [['3002',1000,0],['1002',0,1000]]);
+  add(30, 'Salaries paid for October', 'PAY-10', [['6002',1800,0],['1002',0,1800]]);
+  add(30, 'Deposit cash into bank', 'SLIP-1030', [['1002',2000,0],['1001',0,2000]]);
+  add(31, 'Depreciation on equipment (10% p.a.)', 'JNL-DEP', [['6007',100,0],['1502',0,100]]);
+  add(31, 'Cost of sales: supplies used', 'JNL-COS', [['5001',5400,0],['1201',0,5400]]);
+  return {
+    v:1, sample:true, shop:'Sample Print Shop', owner:'', month:month,
+    opening:{},
+    entries:en, nextId:id
+  };
+}
+function load(){
+  try{
+    var raw = localStorage.getItem(KEY), old = false;
+    if (!raw){ raw = localStorage.getItem('bukuprint-v1'); old = true; }
+    if (raw){
+      var o = JSON.parse(raw);
+      if (old && o && o.sample) return null;
+      if (o && Array.isArray(o.entries) && o.opening && /^\d{4}-\d{2}$/.test(o.month || '')) return o;
+    }
+  }catch(e){}
+  return null;
+}
+function save(){ try{ localStorage.setItem(KEY, JSON.stringify(S)); }catch(e){} }
+
+/* ---------- Accounting engine ---------- */
+function openEntry(){
+  var o = S.opening, lines = [], dr = 0, cr = 0;
+  CAc.concat(NCAc).forEach(function(c){ var v = num(o[c]); if (v){ lines.push({a:c,dr:v,cr:0}); dr += v; } });
+  NCACc.concat(CLc, NCLc, Ec).forEach(function(c){ var v = num(o[c]); if (v){ lines.push({a:c,dr:0,cr:v}); cr += v; } });
+  var plug = r2(dr - cr);
+  if (plug > 0) lines.push({a:'3001',dr:0,cr:plug}); else if (plug < 0) lines.push({a:'3001',dr:-plug,cr:0});
+  if (!lines.length) return null;
+  return {id:'OB', date:S.month + '-01', desc:'Opening balances', ref:'OB', lines:lines, chk:true};
+}
+function all(){
+  var list = S.entries.slice().sort(function(a,b){ return a.date < b.date ? -1 : a.date > b.date ? 1 : a.id - b.id; });
+  var ob = openEntry();
+  return ob ? [ob].concat(list) : list;
+}
+function sums(){
+  var m = {}; ACC.forEach(function(a){ m[a.c] = {dr:0,cr:0}; });
+  all().forEach(function(e){ e.lines.forEach(function(l){ m[l.a].dr += l.dr; m[l.a].cr += l.cr; }); });
+  ACC.forEach(function(a){ m[a.c].dr = r2(m[a.c].dr); m[a.c].cr = r2(m[a.c].cr); });
+  return m;
+}
+function sumv(arr){ return r2(arr.reduce(function(s,x){ return s + x.v; }, 0)); }
+function report(){
+  var m = sums();
+  function b(c){ var a = BY[c]; return r2(a.s === 'dr' ? m[c].dr - m[c].cr : m[c].cr - m[c].dr); }
+  function lst(codes){ return codes.map(function(c){ return {c:c,n:BY[c].n,v:b(c)}; }); }
+  var sales = lst(REV), tS = sumv(sales);
+  var cogsL = lst(KOS), cogs = sumv(cogsL), gp = r2(tS - cogs);
+  var exps = lst(EXP), tE = sumv(exps), np = r2(gp - tE);
+  var tb = ACC.map(function(a){
+    var net = r2(m[a.c].dr - m[a.c].cr);
+    return {c:a.c, n:a.n, dr: net > 0 ? net : 0, cr: net < 0 ? -net : 0};
+  }).filter(function(x){ return x.dr || x.cr; });
+  var tbDr = r2(tb.reduce(function(s,x){ return s + x.dr; }, 0));
+  var tbCr = r2(tb.reduce(function(s,x){ return s + x.cr; }, 0));
+  var nca = lst(NCAc), ncac = lst(NCACc), cost = sumv(nca), accd = sumv(ncac), nbv = r2(cost - accd);
+  var curC = ['1201','1101'].concat(CAc.filter(function(c){ return ['1001','1002','1101','1201'].indexOf(c) < 0; }), ['1002','1001']);
+  var cur = lst(curC), tCur = sumv(cur), tA = r2(nbv + tCur);
+  var cap = b('3001'), draw = b('3002'), eqx = lst(Ec), eq = r2(cap + np - draw + sumv(eqx));
+  var ncl = lst(NCLc), clL = lst(CLc), tNcl = sumv(ncl), tCl = sumv(clL), tL = r2(tNcl + tCl);
+  return {m:m, b:b, sales:sales, tS:tS, cogsL:cogsL, cogs:cogs, gp:gp, exps:exps, tE:tE, np:np,
+    tb:tb, tbDr:tbDr, tbCr:tbCr, tbOk: Math.abs(tbDr - tbCr) < 0.005,
+    nca:nca, ncac:ncac, cost:cost, accd:accd, nbv:nbv, cur:cur, tCur:tCur, tA:tA, cap:cap, draw:draw, eqx:eqx, eq:eq,
+    ncl:ncl, clL:clL, cl:tCl, tNcl:tNcl, tL:tL, tEL:r2(eq + tL), fpOk: Math.abs(tA - (eq + tL)) < 0.005};
+}
+function daily(){
+  var n = lastDay(S.month), rev = {}, flow = [], start = 0, i;
+  REV.forEach(function(c){ rev[c] = []; for (i = 0; i < n; i++) rev[c].push(0); });
+  for (i = 0; i < n; i++) flow.push(0);
+  all().forEach(function(e){
+    var ob = e.id === 'OB';
+    var day = ob ? 0 : (e.date.slice(0,7) === S.month ? +e.date.slice(8,10) : -1);
+    e.lines.forEach(function(l){
+      if (REV.indexOf(l.a) >= 0 && day > 0) rev[l.a][day-1] += l.cr - l.dr;
+      if (l.a === '1001' || l.a === '1002'){
+        var v = l.dr - l.cr;
+        if (ob || e.date < S.month + '-01') start += v; else if (day > 0) flow[day-1] += v;
+      }
+    });
+  });
+  var bal = [], run = start;
+  for (i = 0; i < n; i++){ run += flow[i]; bal.push(r2(run)); }
+  return {n:n, rev:rev, bal:bal};
+}
+
+/* ---------- Templat transaksi ---------- */
+var REVF = {k:'rev', label:'Sales account', opts:REV, def:'4001'};
+var VIA_IN = {k:'via', label:'Received in', opts:['1001','1002'], def:'1001'};
+var VIA_IN_B = {k:'via', label:'Received in', opts:['1002','1001'], def:'1002'};
+var VIA_OUT = {k:'via', label:'Paid from', opts:['1002','1001'], def:'1002'};
+var TPL = [
+  {id:'jualan', label:'Cash sales (or direct to bank)', hint:'Customer pays at the counter for printing, photocopying or lamination.', fields:[REVF, VIA_IN], b:function(f,a){ return [[f.via,a,0],[f.rev,0,a]]; }},
+  {id:'jualan_kredit', label:'Credit sales (customer has not paid)', hint:'Example: invoice to a school or company.', fields:[REVF], b:function(f,a){ return [['1101',a,0],[f.rev,0,a]]; }},
+  {id:'terima', label:'Receive payment from a receivable', hint:'Customer pays an invoice issued earlier.', fields:[VIA_IN_B], b:function(f,a){ return [[f.via,a,0],['1101',0,a]]; }},
+  {id:'beli', label:'Purchase supplies (paper, ink, toner), paid now', fields:[VIA_OUT], b:function(f,a){ return [['1201',a,0],[f.via,0,a]]; }},
+  {id:'beli_kredit', label:'Purchase supplies on credit', hint:'The supplier issues an invoice and is paid later.', fields:[], b:function(f,a){ return [['1201',a,0],['2001',0,a]]; }},
+  {id:'bayar_pembekal', label:'Pay supplier (accounts payable)', fields:[VIA_OUT], b:function(f,a){ return [['2001',a,0],[f.via,0,a]]; }},
+  {id:'guna', label:'Supplies used (cost of sales)', hint:'Record at month end: the value of paper and ink used.', fields:[], b:function(f,a){ return [['5001',a,0],['1201',0,a]]; }},
+  {id:'belanja', label:'Pay an expense', fields:[{k:'exp', label:'Expense account', opts:EXPPAY, def:'6001'}, VIA_OUT], b:function(f,a){ return [[f.exp,a,0],[f.via,0,a]]; }},
+  {id:'setor', label:'Deposit cash into bank', fields:[], b:function(f,a){ return [['1002',a,0],['1001',0,a]]; }},
+  {id:'ambilan', label:'Owner drawings', fields:[VIA_OUT], b:function(f,a){ return [['3002',a,0],[f.via,0,a]]; }},
+  {id:'modal', label:'Additional capital from owner', fields:[VIA_IN_B], b:function(f,a){ return [[f.via,a,0],['3001',0,a]]; }},
+  {id:'aset', label:'Purchase equipment or machine', fields:[VIA_OUT], b:function(f,a){ return [['1501',a,0],[f.via,0,a]]; }},
+  {id:'pinjaman', label:'Repay bank loan', fields:[VIA_OUT], b:function(f,a){ return [['2101',a,0],[f.via,0,a]]; }},
+  {id:'susut', label:'Depreciation on equipment', hint:'Record at month end.', fields:[], b:function(f,a){ return [['6007',a,0],['1502',0,a]]; }},
+  {id:'lain_terima', label:'Other receipt (choose any account)', hint:'Money comes in. You choose which account it belongs to, including accounts you added yourself.', fields:[{k:'acc', label:'Credit account', opts:OTH, def:'4004'}, VIA_IN_B], b:function(f,a){ return [[f.via,a,0],[f.acc,0,a]]; }},
+  {id:'lain_bayar', label:'Other payment (choose any account)', hint:'Money goes out. You choose which account it is for, including accounts you added yourself.', fields:[{k:'acc', label:'Debit account', opts:OTH, def:'6008'}, VIA_OUT], b:function(f,a){ return [[f.acc,a,0],[f.via,0,a]]; }},
+  {id:'manual', label:'Manual journal (advanced)', hint:'For transactions not in the list. Total debits must equal total credits.', manual:true, fields:[]}
+];
+function tplById(id){ for (var i = 0; i < TPL.length; i++) if (TPL[i].id === id) return TPL[i]; return TPL[0]; }
+
+/* ---------- Keadaan UI ---------- */
+var TABS = [
+  {id:'ringkasan', label:'Dashboard'},
+  {id:'rekod', label:'Record'},
+  {id:'jurnal', label:'Journal'},
+  {id:'lejar', label:'Ledger'},
+  {id:'tb', label:'TB'},
+  {id:'sopl', label:'SOPL'},
+  {id:'sofp', label:'SOFP'},
+  {id:'cetak', label:'Print'},
+  {id:'manual', label:'Manual'},
+  {id:'tetapan', label:'Settings'}
+];
+var ui = {oaOpen:false, q:'', unchecked:false, lacc:'all', del:null, delc:null, clr:false, pr:{tb:true, sopl:true, sofp:true, jurnal:false, lejar:false, coa:false, sign:true}};
+var tab = 'ringkasan', draft = null, timers = {};
+function newLines(){ return [{a:'',dr:'',cr:''},{a:'',dr:'',cr:''}]; }
+function setTpl(id){
+  draft.tpl = id; draft.f = {};
+  tplById(id).fields.forEach(function(x){ draft.f[x.k] = x.def; });
+}
+function resetDraft(date){
+  draft = {date: date || S.month + '-01', tpl:'jualan', amt:'', desc:'', ref:'', f:{}, lines:newLines()};
+  setTpl('jualan');
+}
+function toast(t){
+  var el = $('#toast'); if (!el) return;
+  el.textContent = t; el.hidden = false;
+  clearTimeout(timers.toast); timers.toast = setTimeout(function(){ el.hidden = true; }, 2200);
+}
+function updHeader(){
+  $('#shopname').textContent = S.shop || 'BukuPrint';
+  $('#period').textContent = mLabel();
+  document.title = 'BukuPrint';
+}
+
+/* ---------- Paparan ---------- */
+function banner(){
+  return '<div class="note"><div><strong>Sample data.</strong> These figures are an example print shop for ' + esc(mLabel()) +
+    ', so you can see every report working. Clear it before entering real business data.</div>' +
+    '<button class="btn sm' + (ui.clr ? ' armed' : '') + '" data-act="clear">' + (ui.clr ? 'Click again to confirm' : 'Clear sample data') + '</button></div>';
+}
+function stmtHead(title, sub){
+  return '<div class="stmt-h"><b>' + esc(S.shop) + '</b><b>' + title + '</b><span>' + sub + '</span></div>';
+}
+function endLabel(){ return lastDay(S.month) + ' ' + mLabel(); }
+
+/* Ringkasan */
+function viewRingkasan(){
+  var R = report(), D = daily();
+  var cashBank = r2(R.b('1001') + R.b('1002'));
+  var best = {d:0, v:0}, activeDays = 0, i;
+  for (i = 0; i < D.n; i++){
+    var s = 0; REV.forEach(function(c){ s += D.rev[c][i]; });
+    if (s > 0) activeDays++;
+    if (s > best.v) best = {d:i+1, v:r2(s)};
+  }
+  var top = R.sales.slice().sort(function(a,b){ return b.v - a.v; })[0];
+  var docs = S.entries.length, chk = S.entries.filter(function(e){ return e.chk; }).length;
+  var docPill = docs === 0 ? '<span class="pill warn">No entries</span>' : (chk === docs ? '<span class="pill ok">' + chk + ' / ' + docs + ' checked</span>' : '<span class="pill warn">' + chk + ' / ' + docs + ' checked</span>');
+  var h = '<div class="stack">';
+  if (!S.entries.length) h += '<div class="note"><div><strong>No transactions yet.</strong> Start in the Record tab, or enter opening balances in Settings.</div><a class="btn sm" href="#rekod" style="text-decoration:none">Record a transaction</a></div>';
+  h += '<div class="kpis">' +
+    '<div class="kpi"><div class="l">Total sales</div><div class="v">' + rm(R.tS) + '</div><div class="s">' + activeDays + ' days with sales</div></div>' +
+    '<div class="kpi"><div class="l">Gross Profit</div><div class="v' + (R.gp < 0 ? ' neg' : '') + '">' + rm(R.gp) + '</div><div class="s">Margin ' + pct(R.gp, R.tS) + '</div></div>' +
+    '<div class="kpi"><div class="l">Net Profit</div><div class="v' + (R.np < 0 ? ' neg' : '') + '">' + rm(R.np) + '</div><div class="s">Margin ' + pct(R.np, R.tS) + '</div></div>' +
+    '<div class="kpi"><div class="l">Cash + Bank</div><div class="v">' + rm(cashBank) + '</div><div class="s">As at ' + endLabel() + '</div></div></div>';
+  h += '<div class="g2">' +
+    '<div class="card"><h3>Business performance</h3><dl class="rows">' +
+      '<div><dt>Largest sales line</dt><dd>' + (R.tS > 0 && top ? esc(top.n) + ' (' + pct(top.v, R.tS) + ')' : '–') + '</dd></div>' +
+      '<div><dt>Average daily sales</dt><dd>' + (activeDays ? rm(R.tS / activeDays) : '–') + '</dd></div>' +
+      '<div><dt>Best sales day</dt><dd>' + (best.d ? pad(best.d) + '/' + S.month.slice(5,7) + ' · ' + rm(best.v) : '–') + '</dd></div>' +
+      '<div><dt>Still to receive (receivables)</dt><dd>' + rm(R.b('1101')) + '</dd></div>' +
+      '<div><dt>Still to pay (payables)</dt><dd>' + rm(R.cl) + '</dd></div>' +
+      '<div><dt>Inventory balance</dt><dd>' + rm(R.b('1201')) + '</dd></div></dl></div>' +
+    '<div class="card"><h3>Accuracy checks</h3><dl class="rows">' +
+      '<div><dt>Trial Balance: debits = credits</dt><dd>' + (R.tbOk ? '<span class="pill ok">Balanced</span>' : '<span class="pill bad">Not balanced</span>') + '</dd></div>' +
+      '<div><dt>SOFP balances (Assets = Equity + Liabilities)</dt><dd>' + (R.fpOk ? '<span class="pill ok">Balanced</span>' : '<span class="pill bad">Not balanced</span>') + '</dd></div>' +
+      '<div><dt>Entries checked against source documents</dt><dd>' + docPill + '</dd></div></dl>' +
+      '<p class="muted small" style="margin:10px 0 0">Tick "Checked" in the Journal tab after matching an entry to its receipt or invoice.</p></div></div>';
+  h += '<div class="g2">' +
+    '<div class="card"><h3>Daily sales by type</h3><div class="chart" id="ch1"><canvas></canvas></div></div>' +
+    '<div class="card"><h3>Expenses by type</h3><div class="chart" id="ch2"><canvas></canvas></div></div>' +
+    '<div class="card"><h3>Sales, costs and profit</h3><div class="chart" id="ch3"><canvas></canvas></div></div>' +
+    '<div class="card"><h3>Cash and bank balance</h3><div class="chart" id="ch4"><canvas></canvas></div></div></div></div>';
+  return h;
+}
+var charts = [];
+function killCharts(){ charts.forEach(function(c){ try{ c.destroy(); }catch(e){} }); charts = []; }
+function cssv(v){ return getComputedStyle(document.documentElement).getPropertyValue(v).trim(); }
+function drawCharts(){
+  killCharts();
+  if (typeof Chart === 'undefined'){
+    ['ch1','ch2','ch3','ch4'].forEach(function(id){ var el = $('#' + id); if (el) el.innerHTML = '<p class="muted">Charts could not load. Check your internet connection.</p>'; });
+    return;
+  }
+  var R = report(), D = daily();
+  Chart.defaults.font.family = "'IBM Plex Sans',system-ui,sans-serif";
+  Chart.defaults.font.size = 12;
+  Chart.defaults.color = cssv('--muted');
+  Chart.defaults.borderColor = cssv('--line');
+  Chart.defaults.animation = false;
+  var labels = []; for (var i = 1; i <= D.n; i++) labels.push(String(i));
+  var tick = function(v){ return 'RM ' + Number(v).toLocaleString('en-US'); };
+  var base = {responsive:true, maintainAspectRatio:false};
+
+  charts.push(new Chart($('#ch1 canvas'), {type:'bar',
+    data:{labels:labels, datasets:REV.map(function(c){ return {label:BY[c].n, data:D.rev[c], backgroundColor:revColor(c), borderWidth:0}; })},
+    options:Object.assign({}, base, {
+      plugins:{legend:{position:'bottom', labels:{boxWidth:10, boxHeight:10}}, tooltip:{callbacks:{title:function(it){ return 'Day ' + it[0].label; }, label:function(c){ return ' ' + c.dataset.label + ': RM ' + money(c.parsed.y); }}}},
+      scales:{x:{stacked:true, grid:{display:false}, title:{display:true, text:'Day of month'}}, y:{stacked:true, beginAtZero:true, ticks:{callback:tick}}}})}));
+
+  var ex = R.exps.filter(function(x){ return x.v > 0; }).sort(function(a,b){ return b.v - a.v; });
+  if (ex.length){
+    charts.push(new Chart($('#ch2 canvas'), {type:'bar',
+      data:{labels:ex.map(function(x){ return x.n; }), datasets:[{data:ex.map(function(x){ return x.v; }), backgroundColor:cssv('--accent'), borderWidth:0}]},
+      options:Object.assign({}, base, {indexAxis:'y', plugins:{legend:{display:false}, tooltip:{callbacks:{label:function(c){ return ' RM ' + money(c.parsed.x); }}}},
+        scales:{x:{beginAtZero:true, ticks:{callback:tick}}, y:{grid:{display:false}}}})}));
+  } else { $('#ch2').innerHTML = '<p class="muted">No expenses recorded yet.</p>'; }
+
+  var bars = [{n:'Sales', v:R.tS, c:cssv('--accent')}, {n:'Cost of sales', v:R.cogs, c:cssv('--muted')}, {n:'Operating expenses', v:R.tE, c:cssv('--muted')}, {n:'Net profit', v:R.np, c:R.np >= 0 ? cssv('--good') : cssv('--bad')}];
+  charts.push(new Chart($('#ch3 canvas'), {type:'bar',
+    data:{labels:bars.map(function(x){ return x.n; }), datasets:[{data:bars.map(function(x){ return x.v; }), backgroundColor:bars.map(function(x){ return x.c; }), borderWidth:0}]},
+    options:Object.assign({}, base, {plugins:{legend:{display:false}, tooltip:{callbacks:{label:function(c){ return ' RM ' + money(c.parsed.y); }}}},
+      scales:{x:{grid:{display:false}}, y:{beginAtZero:true, ticks:{callback:tick}}}})}));
+
+  charts.push(new Chart($('#ch4 canvas'), {type:'line',
+    data:{labels:labels, datasets:[{label:'Cash + Bank', data:D.bal, borderColor:cssv('--accent'), backgroundColor:cssv('--accent-soft'), fill:true, pointRadius:0, borderWidth:2, tension:0.2}]},
+    options:Object.assign({}, base, {plugins:{legend:{display:false}, tooltip:{callbacks:{title:function(it){ return 'Day ' + it[0].label; }, label:function(c){ return ' RM ' + money(c.parsed.y); }}}},
+      scales:{x:{grid:{display:false}, title:{display:true, text:'Day of month'}}, y:{ticks:{callback:tick}}}})}));
+}
+
+/* Rekod */
+function accOpts(list, sel){ return list.map(function(c){ return '<option value="' + c + '"' + (c === sel ? ' selected' : '') + '>' + esc(BY[c].n) + '</option>'; }).join(''); }
+function viewRekod(){
+  var t = tplById(draft.tpl);
+  var h = '<div class="stack"><section class="card"><h2>Record a transaction</h2>' +
+    '<p class="hint">Choose the transaction type and enter the amount. The journal entry (debit and credit) is created automatically.</p>' +
+    '<form id="frm" autocomplete="off"><div class="fgrid">' +
+    '<label><span>Date</span><input type="date" id="f-date" data-k="date" value="' + esc(draft.date) + '" min="' + S.month + '-01" max="' + S.month + '-' + pad(lastDay(S.month)) + '"></label>' +
+    '<label><span>Transaction type</span><select id="f-tpl">' + TPL.map(function(x){ return '<option value="' + x.id + '"' + (x.id === draft.tpl ? ' selected' : '') + '>' + esc(x.label) + '</option>'; }).join('') + '</select></label></div>';
+  if (t.hint) h += '<p class="hint">' + esc(t.hint) + '</p>';
+  if (t.manual){
+    h += '<div id="mlines">' + manualLines() + '</div>' +
+      '<div class="actions" style="margin-top:6px"><button type="button" class="btn sm" data-act="addline">Add row</button></div><div id="mtot" class="small" style="margin-top:8px"></div>';
+  } else {
+    h += '<div class="fgrid">';
+    t.fields.forEach(function(x){ h += '<label><span>' + esc(x.label) + '</span><select data-k="f.' + x.k + '">' + accOpts(x.opts, draft.f[x.k]) + '</select></label>'; });
+    h += '<label><span>Amount (RM)</span><input type="number" id="f-amt" data-k="amt" inputmode="decimal" step="0.01" min="0" placeholder="0.00" value="' + esc(draft.amt) + '"></label></div>';
+  }
+  h += '<div class="fgrid"><label><span>Narration</span><input type="text" data-k="desc" placeholder="' + esc(t.label) + '" value="' + esc(draft.desc) + '"></label>' +
+    '<label><span>Receipt / invoice no.</span><input type="text" data-k="ref" placeholder="e.g. INV-2026-104" value="' + esc(draft.ref) + '"></label></div>' +
+    '<h3>Journal preview</h3><div id="preview" class="scroll"></div>' +
+    '<div class="actions"><button type="submit" class="btn primary">Save transaction</button></div><p class="msg" id="msg" role="status"></p></form></section>';
+  var rec = S.entries.slice().sort(function(a,b){ return b.id - a.id; }).slice(0, 5);
+  h += '<section class="card"><h3>Recent entries</h3>';
+  if (!rec.length) h += '<p class="muted" style="margin:0">No entries yet.</p>';
+  else h += '<div class="scroll"><table class="tbl"><thead><tr><th>Date</th><th>Particulars</th><th class="r">Amount (RM)</th></tr></thead><tbody>' +
+    rec.map(function(e){ var v = r2(e.lines.reduce(function(s,l){ return s + l.dr; }, 0)); return '<tr><td class="num">' + fds(e.date) + '</td><td>' + esc(e.desc) + (e.ref ? ' <span class="muted small">' + esc(e.ref) + '</span>' : '') + '</td><td class="num">' + money(v) + '</td></tr>'; }).join('') +
+    '</tbody></table></div>';
+  return h + '</section></div>';
+}
+function manualLines(){
+  var allc = ACC.map(function(a){ return a.c; });
+  return draft.lines.map(function(l, i){
+    return '<div class="mrow"><select data-line="' + i + '" data-col="a"><option value="">Select account</option>' + accOpts(allc, l.a) + '</select>' +
+      '<input type="number" inputmode="decimal" step="0.01" min="0" placeholder="Debit" data-line="' + i + '" data-col="dr" value="' + esc(l.dr) + '" aria-label="Debit">' +
+      '<input type="number" inputmode="decimal" step="0.01" min="0" placeholder="Credit" data-line="' + i + '" data-col="cr" value="' + esc(l.cr) + '" aria-label="Credit">' +
+      '<button type="button" class="btn sm" data-act="rmline" data-i="' + i + '" aria-label="Remove row">Remove</button></div>';
+  }).join('');
+}
+function prevTable(lines){
+  return '<table class="tbl" style="min-width:360px"><thead><tr><th>Account</th><th class="r">Debit (RM)</th><th class="r">Credit (RM)</th></tr></thead><tbody>' +
+    lines.map(function(l){ return '<tr><td' + (l.cr > 0 ? ' style="padding-left:28px"' : '') + '>' + esc(BY[l.a].n) + '</td><td class="num">' + (l.dr ? money(l.dr) : '') + '</td><td class="num">' + (l.cr ? money(l.cr) : '') + '</td></tr>'; }).join('') + '</tbody></table>';
+}
+function manualTotals(){
+  var d = 0, c = 0; draft.lines.forEach(function(l){ d += num(l.dr); c += num(l.cr); });
+  return {d:r2(d), c:r2(c)};
+}
+function updPrev(){
+  var el = $('#preview'); if (!el) return;
+  var t = tplById(draft.tpl);
+  if (t.manual){
+    var ls = draft.lines.filter(function(l){ return l.a && (num(l.dr) || num(l.cr)); }).map(function(l){ return {a:l.a, dr:num(l.dr), cr:num(l.cr)}; });
+    el.innerHTML = ls.length ? prevTable(ls) : '<p class="muted" style="margin:0">Select accounts and enter amounts to see the journal.</p>';
+    var m = manualTotals(), tot = $('#mtot');
+    if (tot) tot.innerHTML = 'Total debits <b class="num">' + money(m.d) + '</b> · Total credits <b class="num">' + money(m.c) + '</b> · ' + (Math.abs(m.d - m.c) < 0.005 && m.d > 0 ? '<span class="pill ok">Balanced</span>' : '<span class="pill warn">Difference ' + money(m.d - m.c) + '</span>');
+    return;
+  }
+  var a = num(draft.amt);
+  if (a <= 0){ el.innerHTML = '<p class="muted" style="margin:0">Enter an amount to see the journal entry.</p>'; return; }
+  el.innerHTML = prevTable(t.b(draft.f, a).map(function(x){ return {a:x[0], dr:x[1], cr:x[2]}; }));
+}
+function saveEntry(){
+  var msg = $('#msg'); function bad(t){ msg.className = 'msg bad'; msg.textContent = t; }
+  var t = tplById(draft.tpl), lines;
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(draft.date)) return bad('Choose the transaction date.');
+  if (draft.date.slice(0,7) !== S.month) return bad('Date must fall within ' + mLabel() + '. Change the reporting month in Settings if needed.');
+  if (t.manual){
+    var rows = draft.lines.filter(function(l){ return l.a || num(l.dr) || num(l.cr); });
+    if (rows.length < 2) return bad('A journal needs at least two rows.');
+    for (var i = 0; i < rows.length; i++){
+      if (!rows[i].a) return bad('Select an account for every row.');
+      if (num(rows[i].dr) > 0 && num(rows[i].cr) > 0) return bad('A row can be either debit or credit, not both.');
+      if (!(num(rows[i].dr) > 0 || num(rows[i].cr) > 0)) return bad('Enter an amount for every row.');
+    }
+    var m = manualTotals();
+    if (Math.abs(m.d - m.c) >= 0.005) return bad('Total debits and credits are not equal (difference RM ' + money(m.d - m.c) + ').');
+    lines = rows.map(function(l){ return {a:l.a, dr:num(l.dr), cr:num(l.cr)}; });
+  } else {
+    var a = num(draft.amt);
+    if (!(a > 0)) return bad('Enter an amount greater than RM 0.00.');
+    lines = t.b(draft.f, a).map(function(x){ return {a:x[0], dr:x[1], cr:x[2]}; });
+  }
+  S.entries.push({id:S.nextId++, date:draft.date, desc:(draft.desc || '').trim() || t.label, ref:(draft.ref || '').trim(), chk:false, lines:lines});
+  save();
+  var keep = draft.date, tp = draft.tpl, fv = draft.f;
+  resetDraft(keep); setTpl(tp); draft.f = fv;
+  render();
+  toast('Transaction saved');
+}
+
+/* Jurnal */
+function jurnalList(fp){
+  var q = fp ? '' : ui.q.toLowerCase();
+  var list = all().filter(function(e){
+    if (!fp && ui.unchecked && (e.id === 'OB' || e.chk)) return false;
+    if (!q) return true;
+    return (e.desc + ' ' + e.ref + ' ' + e.lines.map(function(l){ return BY[l.a].n; }).join(' ')).toLowerCase().indexOf(q) >= 0;
+  });
+  if (!list.length) return '<p class="muted">No matching entries.</p>';
+  var td = 0, tc = 0;
+  var h = '<div class="scroll"><table class="tbl"><thead><tr><th style="width:84px">Date</th><th>Particulars</th><th>Ref</th><th class="r">Debit (RM)</th><th class="r">Credit (RM)</th></tr></thead>';
+  list.forEach(function(e){
+    var ls = e.lines.filter(function(l){ return l.dr > 0; }).concat(e.lines.filter(function(l){ return l.cr > 0; }));
+    h += '<tbody class="je">';
+    ls.forEach(function(l, i){
+      td += l.dr; tc += l.cr;
+      h += '<tr' + (i === 0 ? ' class="first"' : '') + '><td class="num">' + (i === 0 ? fd(e.date) : '') + '</td><td' + (l.cr > 0 ? ' class="cr"' : '') + '>' + esc(BY[l.a].n) + '</td><td class="muted">' + (i === 0 ? esc(e.ref) : '') + '</td><td class="num">' + (l.dr ? money(l.dr) : '') + '</td><td class="num">' + (l.cr ? money(l.cr) : '') + '</td></tr>';
+    });
+    h += '<tr class="narr"><td></td><td colspan="4"><div class="narr-in"><span>(' + esc(e.desc) + ')</span>';
+    if (e.id !== 'OB' && !fp) h += '<span class="acts"><label><input type="checkbox" data-act="chk" data-id="' + e.id + '"' + (e.chk ? ' checked' : '') + '> Checked</label>' +
+      '<button class="btn sm danger' + (ui.del === e.id ? ' armed' : '') + '" data-act="del" data-id="' + e.id + '">' + (ui.del === e.id ? 'Click again to delete' : 'Delete') + '</button></span>';
+    h += '</div></td></tr></tbody>';
+  });
+  h += '<tfoot class="jt"><tr><td></td><td>Total</td><td></td><td class="num">' + money(td) + '</td><td class="num">' + money(tc) + '</td></tr></tfoot></table></div>';
+  return h;
+}
+function viewJurnal(){
+  return '<section class="card"><div class="printonly">' + stmtHead('General Journal', 'for the month ended ' + endLabel()) + '</div><h2 class="noprint">Journal Entries</h2><p class="hint noprint">All transactions in ' + esc(mLabel()) + ', starting with the opening balances. Tick "Checked" once matched to the source document.</p>' +
+    '<div class="tools"><input type="search" id="jq" placeholder="Search narration, account or receipt no." value="' + esc(ui.q) + '" aria-label="Search">' +
+    '<label style="display:inline-flex;gap:6px;align-items:center;font-weight:400"><input type="checkbox" id="jun"' + (ui.unchecked ? ' checked' : '') + '> Unchecked only</label></div>' +
+    '<div id="jl">' + jurnalList() + '</div></section>';
+}
+
+/* Lejar */
+function tAcc(code){
+  var a = BY[code], L = [], Rr = [];
+  all().forEach(function(e){
+    e.lines.forEach(function(l){
+      if (l.a !== code) return;
+      var part;
+      if (e.id === 'OB') part = 'Balance b/d';
+      else {
+        var o = []; e.lines.forEach(function(x){ if (x.a !== code && o.indexOf(x.a) < 0) o.push(x.a); });
+        part = o.length === 1 ? BY[o[0]].n : (o.length ? 'Various' : e.desc);
+      }
+      if (l.dr > 0) L.push({d:e.date, p:part, r:e.ref || '', v:l.dr});
+      if (l.cr > 0) Rr.push({d:e.date, p:part, r:e.ref || '', v:l.cr});
+    });
+  });
+  if (!L.length && !Rr.length) return '';
+  var D = r2(L.reduce(function(s,x){ return s + x.v; }, 0)), C = r2(Rr.reduce(function(s,x){ return s + x.v; }, 0));
+  var bal = r2(D - C), endIso = S.month + '-' + pad(lastDay(S.month));
+  if (bal > 0) Rr.push({d:endIso, p:'Balance c/d', r:'', v:bal}); else if (bal < 0) L.push({d:endIso, p:'Balance c/d', r:'', v:-bal});
+  var tot = Math.max(D, C), n = Math.max(L.length, Rr.length), i;
+  function cell(x){ return x ? '<td class="d">' + fds(x.d) + '</td><td>' + esc(x.p) + '</td><td class="rf">' + esc(x.r) + '</td><td class="num">' + money(x.v) + '</td>' : '<td class="d"></td><td></td><td class="rf"></td><td class="num"></td>'; }
+  var h = '<div class="card"><div class="scroll"><table class="t" style="min-width:680px"><thead><tr><th class="acc" colspan="8">' + esc(a.n) + '<small>' + a.c + '</small></th></tr>' +
+    '<tr><th colspan="4">Debit</th><th colspan="4" class="sep">Credit</th></tr>' +
+    '<tr><th>Date</th><th>Particulars</th><th>Ref</th><th>RM</th><th class="sep">Date</th><th>Particulars</th><th>Ref</th><th>RM</th></tr></thead><tbody>';
+  for (i = 0; i < n; i++){
+    var left = cell(L[i]), right = cell(Rr[i]).replace('<td class="d">', '<td class="d sep">');
+    h += '<tr>' + left + right + '</tr>';
+  }
+  h += '<tr class="sum"><td></td><td>Total</td><td></td><td class="num">' + money(tot) + '</td><td class="sep"></td><td>Total</td><td></td><td class="num">' + money(tot) + '</td></tr></tbody></table></div>' +
+    '<p class="small muted" style="margin:8px 0 0">Closing balance: <b class="num">RM ' + money(Math.abs(bal)) + '</b> ' + (bal > 0 ? '(debit)' : bal < 0 ? '(credit)' : '(nil)') + '</p></div>';
+  return h;
+}
+function viewLejar(){
+  var h = '<section class="card noprint" style="margin-bottom:16px"><h2>Ledger</h2><p class="hint">T-account for each account, with balance c/d and closing balance.</p>' +
+    '<label style="max-width:360px"><span>Show account</span><select id="lacc"><option value="all">All accounts with entries</option>' +
+    ACC.map(function(a){ return '<option value="' + a.c + '"' + (ui.lacc === a.c ? ' selected' : '') + '>' + a.c + ' ' + esc(a.n) + '</option>'; }).join('') + '</select></label></section>';
+  var codes = ui.lacc === 'all' ? ACC.map(function(a){ return a.c; }) : [ui.lacc];
+  var cards = codes.map(tAcc).join('');
+  return h + '<div class="printonly">' + stmtHead('General Ledger', 'for the month ended ' + endLabel()) + '</div>' + (cards ? '<div class="lgrid">' + cards + '</div>' : '<p class="muted">No entries for this account yet.</p>');
+}
+
+/* TB */
+function viewTB(){
+  var R = report();
+  var h = '<section class="card">' + stmtHead('Trial Balance', 'as at ' + endLabel()) +
+    '<div class="scroll"><table class="tbl"><thead><tr><th style="width:64px">Code</th><th>Account name</th><th class="r">Debit (RM)</th><th class="r">Credit (RM)</th></tr></thead><tbody>';
+  R.tb.forEach(function(x){ h += '<tr><td class="num" style="color:var(--muted)">' + x.c + '</td><td>' + esc(x.n) + '</td><td class="num">' + (x.dr ? money(x.dr) : '') + '</td><td class="num">' + (x.cr ? money(x.cr) : '') + '</td></tr>'; });
+  if (!R.tb.length) h += '<tr><td colspan="4" class="muted">No entries yet.</td></tr>';
+  h += '</tbody><tfoot><tr class="fin"><td></td><td style="font-weight:700;border-top:1px solid var(--ink);border-bottom:3px double var(--ink)">Total</td><td class="num" style="font-weight:700;border-top:1px solid var(--ink);border-bottom:3px double var(--ink)">' + money(R.tbDr) + '</td><td class="num" style="font-weight:700;border-top:1px solid var(--ink);border-bottom:3px double var(--ink)">' + money(R.tbCr) + '</td></tr></tfoot></table></div>' +
+    '<p style="margin:14px 0 0">' + (R.tbOk ? '<span class="pill ok">Balanced</span> Total debits equal total credits.' : '<span class="pill bad">Not balanced</span> Difference RM ' + money(R.tbDr - R.tbCr) + '. Check the entries in the Journal tab.') + '</p></section>';
+  return h;
+}
+
+/* SOPL */
+function frow(label, mid, tot, cls, ind){ return '<tr class="' + (cls || '') + '"><td class="' + (ind ? 'in' : '') + '">' + label + '</td><td class="num">' + (mid === null ? '' : fm(mid)) + '</td><td class="num">' + (tot === null ? '' : fm(tot)) + '</td></tr>'; }
+function viewSOPL(){
+  var R = report(), row = frow;
+  var h = '<section class="card">' + stmtHead('Statement of Profit or Loss', 'for the month ended ' + endLabel()) +
+    '<div class="scroll"><table class="fin"><thead><tr><th></th><th class="r" style="width:120px">RM</th><th class="r" style="width:120px">RM</th></tr></thead><tbody>';
+  h += '<tr class="head"><td colspan="3">Sales</td></tr>';
+  R.sales.forEach(function(x){ h += row(esc(x.n), x.v, null, '', true); });
+  h += row('Total sales', null, R.tS, 'tot');
+  if (R.cogsL.length > 1){
+    h += '<tr class="head"><td colspan="3">Less: Cost of sales</td></tr>';
+    R.cogsL.forEach(function(x){ h += row(esc(x.n), x.v, null, '', true); });
+    h += row('Total cost of sales', null, -R.cogs, 'tot');
+  } else h += row('Less: Cost of sales', null, -R.cogs);
+  h += row('Gross Profit', null, R.gp, 'tot');
+  h += '<tr class="head"><td colspan="3">Less: Operating expenses</td></tr>';
+  var any = false;
+  R.exps.forEach(function(x){ if (x.v !== 0){ any = true; h += row(esc(x.n), x.v, null, '', true); } });
+  if (!any) h += '<tr><td class="in muted" colspan="3">No expenses recorded.</td></tr>';
+  h += row('Total expenses', null, -R.tE, 'tot');
+  h += row('Net Profit / (Loss)', null, R.np, 'grand');
+  h += '</tbody></table></div><p class="muted small" style="margin:12px 0 0">Gross profit margin ' + pct(R.gp, R.tS) + ' · Net profit margin ' + pct(R.np, R.tS) + '</p></section>';
+  return h;
+}
+
+/* SOFP */
+function viewSOFP(){
+  var R = report(), row = frow;
+  var h = '<section class="card">' + stmtHead('Statement of Financial Position', 'as at ' + endLabel()) +
+    '<div class="scroll"><table class="fin"><thead><tr><th></th><th class="r" style="width:120px">RM</th><th class="r" style="width:120px">RM</th></tr></thead><tbody>';
+  h += '<tr class="head"><td colspan="3">Non-current assets</td></tr>';
+  R.nca.forEach(function(x){ h += row(esc(x.n) + (x.c === '1501' ? ' at cost' : ''), x.v, null, '', true); });
+  R.ncac.forEach(function(x){ h += row('Less: ' + esc(x.n), -x.v, null, '', true); });
+  h += row('Net book value', null, R.nbv, 'tot');
+  h += '<tr class="head"><td colspan="3">Current assets</td></tr>';
+  R.cur.forEach(function(x){ h += row(esc(x.n), x.v, null, '', true); });
+  h += row('Total current assets', null, R.tCur, 'tot');
+  h += row('Total assets', null, R.tA, 'grand');
+  h += '<tr class="head"><td colspan="3">Equity</td></tr>';
+  h += row(esc(BY['3001'].n), R.cap, null, '', true);
+  R.eqx.forEach(function(x){ h += row(esc(x.n), x.v, null, '', true); });
+  h += row('Add: Net profit / (loss)', R.np, null, '', true);
+  h += row('Less: Drawings', -R.draw, null, '', true);
+  h += row('Total equity', null, R.eq, 'tot');
+  h += '<tr class="head"><td colspan="3">Non-current liabilities</td></tr>';
+  R.ncl.forEach(function(x){ h += row(esc(x.n), x.v, null, '', true); });
+  h += '<tr class="head"><td colspan="3">Current liabilities</td></tr>';
+  R.clL.forEach(function(x){ h += row(esc(x.n), x.v, null, '', true); });
+  h += row('Total liabilities', null, R.tL, 'tot');
+  h += row('Total equity and liabilities', null, R.tEL, 'grand');
+  h += '</tbody></table></div><p style="margin:14px 0 0">' + (R.fpOk ? '<span class="pill ok">Balanced</span> Total assets equal equity and liabilities.' : '<span class="pill bad">Not balanced</span> Difference RM ' + money(R.tA - R.tEL) + '.') + '</p></section>';
+  return h;
+}
+
+/* Print */
+function coaPrintTable(){
+  var h = '<div class="scroll"><table class="tbl"><thead><tr><th style="width:80px">Code</th><th>Account name</th><th>Type</th></tr></thead><tbody>';
+  ACC.forEach(function(a){ h += '<tr><td class="num">' + esc(a.c) + '</td><td>' + esc(a.n) + '</td><td>' + esc(CATS[a.k].l) + '</td></tr>'; });
+  return h + '</tbody></table></div>';
+}
+function sheet(inner){
+  return '<div class="sheet">' + inner +
+    (ui.pr.sign ? '<div class="sheet-foot"><div>Prepared by</div><div>Checked by</div><div>Approved by</div></div>' : '') +
+    '<div class="sheet-gen">Printed ' + esc(new Date().toLocaleDateString('en-GB')) + ' · BukuPrint</div></div>';
+}
+function viewCetak(){
+  var P = ui.pr;
+  var items = [['tb','Trial Balance','Debit and credit balance of every account'], ['sopl','Statement of Profit or Loss (SOPL)','Sales, costs, expenses and net profit'],
+    ['sofp','Statement of Financial Position (SOFP)','Assets, equity and liabilities'], ['jurnal','Journal entries','All transactions for the month'],
+    ['lejar','Ledger (T-accounts)','Every account that has entries'], ['coa','Chart of accounts','List of all accounts, including your own']];
+  var h = '<div class="stack"><section class="card noprint"><h2>Print reports</h2><p class="hint">Tick what you want to print. Every report starts on a new A4 page. The preview below is what will be printed.</p><div class="chk-list">' +
+    items.map(function(x){ return '<label><input type="checkbox" data-pr="' + x[0] + '"' + (P[x[0]] ? ' checked' : '') + '><span><b>' + x[1] + '</b><br><span class="muted small">' + x[2] + '</span></span></label>'; }).join('') +
+    '<label><input type="checkbox" data-pr="sign"' + (P.sign ? ' checked' : '') + '><span><b>Add signature lines</b><br><span class="muted small">Prepared by, Checked by, Approved by</span></span></label></div>' +
+    '<div class="actions"><button class="btn primary" data-act="print">Print selected</button></div>' +
+    '<p class="muted small" style="margin:10px 0 0">To get a PDF, choose "Save as PDF" as the printer. If nothing opens, open this page directly in your browser (not inside another app) and try again.</p></section>';
+  var sh = '';
+  if (P.tb) sh += sheet(viewTB());
+  if (P.sopl) sh += sheet(viewSOPL());
+  if (P.sofp) sh += sheet(viewSOFP());
+  if (P.jurnal) sh += sheet('<section class="card">' + stmtHead('General Journal', 'for the month ended ' + endLabel()) + jurnalList(true) + '</section>');
+  if (P.lejar){ var cards = ACC.map(function(a){ return tAcc(a.c); }).join(''); sh += sheet('<section class="card">' + stmtHead('General Ledger', 'for the month ended ' + endLabel()) + '</section><div class="lgrid">' + (cards || '<p class="muted">No entries yet.</p>') + '</div>'); }
+  if (P.coa) sh += sheet('<section class="card">' + stmtHead('Chart of Accounts', 'as at ' + endLabel()) + coaPrintTable() + '</section>');
+  h += sh ? '<h3 class="noprint" style="margin:4px 0 -8px">Preview</h3>' + sh : '<p class="muted noprint">Nothing selected.</p>';
+  return h + '</div>';
+}
+function doPrint(){ try{ window.print(); }catch(e){ toast('Printing is not available here. Open the page in a browser and press Ctrl+P.'); } }
+
+/* Tetapan */
+function openFields(){ return CAc.concat(NCAc, NCACc, CLc, NCLc, Ec).filter(function(c){ return Object.prototype.hasOwnProperty.call(S.opening, c); }).map(function(c){ return {c:c, l:BY[c].n}; }); }
+function openAccNames(){ return CAc.concat(NCAc, NCACc, CLc, NCLc, Ec).map(function(c){ return BY[c].n; }); }
+function usedAcc(c){ return !!num(S.opening[c]) || S.entries.some(function(e){ return e.lines.some(function(l){ return l.a === c; }); }); }
+function nextCode(k){ var n = CATSTART[k]; while (BY[String(n)]) n++; return String(n); }
+function coaSection(){
+  var h = '<section class="card"><h2>Chart of accounts</h2><p class="hint">Add your own accounts, for example a new sales line or an expense. They appear in Record, Journal, Ledger, Trial Balance and the statements automatically. You can rename any account by editing its name.</p>' +
+    '<h3>Add an account</h3><div class="fgrid">' +
+    '<label><span>Account name</span><input type="text" id="na-n" placeholder="e.g. Sales - Stickers &amp; Banners"></label>' +
+    '<label><span>Type</span><select id="na-k">' + CATORDER.map(function(k){ return '<option value="' + k + '">' + esc(CATS[k].l) + '</option>'; }).join('') + '</select></label>' +
+    '<label><span>Code (optional)</span><input type="text" id="na-c" placeholder="Auto" maxlength="8"></label></div>' +
+    '<div class="actions" style="margin-top:0"><button class="btn primary" data-act="addacc">Add account</button></div><p class="msg" id="na-msg" role="status"></p>';
+  CATORDER.forEach(function(k){
+    var items = ACC.filter(function(a){ return a.k === k; });
+    if (!items.length) return;
+    h += '<h3 style="margin-top:14px">' + esc(CATS[k].l) + '</h3>';
+    items.forEach(function(a){
+      h += '<div class="coa-row"><span class="code">' + esc(a.c) + '</span><input type="text" data-ren="' + esc(a.c) + '" value="' + esc(a.n) + '" aria-label="Name of account ' + esc(a.c) + '">' +
+        (a.base ? '<span class="tag">Built-in</span>' : '<button class="btn sm danger' + (ui.delc === a.c ? ' armed' : '') + '" data-act="delacc" data-c="' + esc(a.c) + '">' + (ui.delc === a.c ? 'Click again' : 'Delete') + '</button>') + '</div>';
+    });
+  });
+  return h + '<p class="muted small" style="margin:12px 0 0">Your own accounts can only be deleted while they have no entries and no opening balance.</p></section>';
+}
+function addAcc(){
+  var msg = $('#na-msg'); function bad(t){ msg.className = 'msg bad'; msg.textContent = t; }
+  var n = $('#na-n').value.trim(), k = $('#na-k').value, c = $('#na-c').value.trim();
+  if (!n) return bad('Enter the account name.');
+  if (ACC.some(function(a){ return a.n.toLowerCase() === n.toLowerCase(); })) return bad('An account with this name already exists.');
+  if (!c) c = nextCode(k);
+  else if (!/^[A-Za-z0-9-]{2,8}$/.test(c)) return bad('Code may only use letters, numbers and dashes (2 to 8 characters).');
+  else if (BY[c]) return bad('Code ' + c + ' is already used.');
+  S.custom.push({c:c, n:n, k:k}); rebuildAcc(); save(); render(); toast('Account ' + c + ' added');
+}
+var OACATS = ['CA','NCA','NCAC','CL','NCL','E'];
+function oaForm(){
+  var h = '<div class="oa-form"><div class="actions" style="margin-top:0"><button type="button" class="btn sm" data-act="toggleoa">' + (ui.oaOpen ? 'Cancel' : '+ Add account') + '</button></div>';
+  if (ui.oaOpen){
+    h += '<div class="fgrid" style="margin-top:12px">' +
+      '<label><span>Account name</span><input type="text" id="oa-n" list="oa-names" placeholder="e.g. Deposit / Prepaid rent"><datalist id="oa-names">' + openAccNames().map(function(n){ return '<option value="' + esc(n) + '">'; }).join('') + '</datalist></label>' +
+      '<label><span>Type</span><select id="oa-k">' + OACATS.map(function(k){ return '<option value="' + k + '">' + esc(CATS[k].l) + '</option>'; }).join('') + '</select></label>' +
+      '<label><span>Amount (RM)</span><input type="number" step="0.01" min="0" inputmode="decimal" id="oa-a" placeholder="0.00"></label></div>' +
+      '<div class="actions" style="margin-top:0"><button type="button" class="btn primary" data-act="addoa">Save account</button></div><p class="msg" id="oa-msg" role="status"></p>';
+  }
+  return h + '</div>';
+}
+function addOpenAcc(){
+  var msg = $('#oa-msg'); function bad(t){ msg.className = 'msg bad'; msg.textContent = t; }
+  var n = $('#oa-n').value.trim(), k = $('#oa-k').value, a = num($('#oa-a').value);
+  if (!n) return bad('Enter the account name.');
+  var ex = ACC.filter(function(x){ return x.n.toLowerCase() === n.toLowerCase(); })[0];
+  if (ex){
+    if (OACATS.indexOf(ex.k) < 0) return bad('This account cannot have an opening balance.');
+    if (Object.prototype.hasOwnProperty.call(S.opening, ex.c)) return bad('This account is already in the opening balances.');
+    S.opening[ex.c] = a; save(); render(); toast('Account ' + ex.c + ' added'); return;
+  }
+  var c = nextCode(k);
+  S.custom.push({c:c, n:n, k:k}); S.opening[c] = a;
+  rebuildAcc(); save(); render(); toast('Account ' + c + ' added');
+}
+function modalAwal(){ var ob = openEntry(); if (!ob) return 0; var l = ob.lines.filter(function(x){ return x.a === '3001'; })[0]; return l ? (l.cr - l.dr) : 0; }
+function viewTetapan(){
+  var h = '<div class="stack"><section class="card"><h2>Shop details</h2><div class="fgrid" style="margin-top:12px">' +
+    '<label><span>Shop name</span><input type="text" data-set="shop" value="' + esc(S.shop) + '"></label>' +
+    '<label><span>Owner name</span><input type="text" data-set="owner" value="' + esc(S.owner) + '"></label>' +
+    '<label><span>Reporting month</span><input type="month" data-set="month" value="' + esc(S.month) + '" placeholder="2026-10"></label></div>' +
+    '<p class="muted small" style="margin:0">Collect documents for one month only. Transaction dates must fall within this month.</p></section>' +
+    coaSection() +
+    '<section class="card"><h2>Opening balances</h2><p class="hint">Assets, liabilities and capital on 1 ' + esc(mLabel()) + ', before transactions for the month. Capital is calculated automatically.</p>' +
+    '<div class="fgrid">' + openFields().map(function(x){ return '<label><span>' + esc(x.l) + ' (RM)</span><span style="display:flex;gap:8px"><input type="number" step="0.01" min="0" inputmode="decimal" data-op="' + x.c + '" value="' + (num(S.opening[x.c]) || '') + '" placeholder="0.00" style="flex:1"><button type="button" class="btn sm" data-act="rmoa" data-c="' + esc(x.c) + '" aria-label="Remove ' + esc(x.l) + '">Remove</button></span></label>'; }).join('') + '</div>' + (openFields().length ? '' : '<p class="muted small" style="margin:0 0 12px">No opening accounts yet. Press + Add account to start.</p>') +
+    oaForm() +
+    '<dl class="rows"><div><dt>Opening capital (Assets less Liabilities)</dt><dd id="modal">' + rm(modalAwal()) + '</dd></div></dl></section>' +
+    accountCard() +
+    '<section class="card"><h2>Data and privacy</h2><p class="hint">Business documents are confidential. Data is stored in this browser only and is not sent anywhere. If browser data is cleared the data is lost, so keep a backup.</p>' +
+    '<textarea id="bk" aria-label="Data backup" placeholder="Press Copy backup, then keep this text somewhere safe. To restore, paste the text here and press Load."></textarea>' +
+    '<div class="actions"><button class="btn sm" data-act="backup">Copy backup</button><button class="btn sm" data-act="restore">Load from box</button>' +
+    '<button class="btn sm danger' + (ui.clr ? ' armed' : '') + '" data-act="clear">' + (ui.clr ? 'Click again to confirm' : 'Clear all data') + '</button></div></section></div>';
+  return h;
+}
+
+/* ---------- Manual ---------- */
+var MANUAL_HTML = "<div class=\"stack manual\">\n<section class=\"card\"><h2>User manual</h2>\n<p class=\"hint\" style=\"margin:0\">BukuPrint keeps the monthly accounts of a print shop. You record each transaction by choosing its type and entering the amount. The journal, ledger, trial balance and financial statements are produced automatically.</p></section>\n\n<section class=\"card\"><h2>1. Logging in</h2>\n<ol>\n<li>Enter your username and password, then press <b>Log in</b>.</li>\n<li>Press <b>Log out</b> (top right) when you leave the computer. Closing the browser tab also logs you out.</li>\n<li>To change the username or password, go to <b>Settings</b> and use the <b>Login</b> card. You need the current password.</li>\n<li>After 5 wrong attempts, login is paused for 30 seconds.</li>\n</ol></section>\n\n<section class=\"card\"><h2>2. Quick start for a new month</h2>\n<ol>\n<li>Go to <b>Dashboard</b> and press <b>Clear sample data</b> (press again to confirm). This removes the example print shop.</li>\n<li>Go to <b>Settings</b>. Under <b>Shop details</b>, enter the shop name, owner name and the <b>reporting month</b>. The app works on one month at a time.</li>\n<li>Still in Settings, fill in <b>Opening balances</b>: cash, bank, receivables, stock, equipment, loans and so on, as they stood on the 1st of the month. Capital is calculated for you. Use <b>+ Add account</b> if an account is missing.</li>\n<li>Go to <b>Record</b>. Pick the date, the transaction type and the amount. Add a narration and the receipt or invoice number. Check the <b>Journal preview</b>, then press <b>Save transaction</b>.</li>\n<li>Repeat for every receipt, invoice, bill and bank item during the month.</li>\n<li>At month end, record <b>Supplies used</b> and <b>Depreciation</b> (see section 5).</li>\n<li>Review the reports, print them, and make a backup.</li>\n</ol></section>\n\n<section class=\"card\"><h2>3. What each tab does</h2>\n<div class=\"mscroll\"><table class=\"mtable wide\"><thead><tr><th>Tab</th><th>Use it to</th></tr></thead><tbody>\n<tr><td>Dashboard</td><td>See an overview of the month with key figures and charts.</td></tr>\n<tr><td>Record</td><td>Enter transactions. The debit and credit lines are made for you.</td></tr>\n<tr><td>Journal</td><td>See every entry, starting with the opening balances. Search by text, tick <b>Checked</b> once an entry matches its receipt or invoice, or show only unchecked entries. To delete an entry, press Delete twice.</td></tr>\n<tr><td>Ledger</td><td>See the T-account of each account with its balance c/d. Choose one account or all of them.</td></tr>\n<tr><td>TB</td><td>Trial Balance. Total debits must equal total credits.</td></tr>\n<tr><td>SOPL</td><td>Statement of Profit or Loss: sales, less cost of sales and expenses, gives the profit or loss for the month.</td></tr>\n<tr><td>SOFP</td><td>Statement of Financial Position: assets, liabilities and capital at month end.</td></tr>\n<tr><td>Print</td><td>Tick the reports you want. Each report starts on a new A4 page and the preview shows what will print.</td></tr>\n<tr><td>Manual</td><td>This guide.</td></tr>\n<tr><td>Settings</td><td>Shop details, chart of accounts, opening balances, login, backup and clearing data.</td></tr>\n</tbody></table></div></section>\n\n<section class=\"card\"><h2>4. Which transaction type do I choose?</h2>\n<div class=\"mscroll\"><table class=\"mtable wide\"><thead><tr><th>What happened</th><th>Choose</th></tr></thead><tbody>\n<tr><td>Customer pays at the counter for printing, photocopying or lamination</td><td>Cash sales (or direct to bank)</td></tr>\n<tr><td>You send an invoice to a school or company that has not paid yet</td><td>Credit sales</td></tr>\n<tr><td>A customer pays an invoice issued earlier</td><td>Receive payment from a receivable</td></tr>\n<tr><td>You buy paper, ink or toner and pay now</td><td>Purchase supplies, paid now</td></tr>\n<tr><td>You buy supplies and the supplier gives an invoice to pay later</td><td>Purchase supplies on credit</td></tr>\n<tr><td>You pay that supplier</td><td>Pay supplier</td></tr>\n<tr><td>Rent, electricity, salaries and other running costs</td><td>Pay an expense</td></tr>\n<tr><td>You put cash into the bank</td><td>Deposit cash into bank</td></tr>\n<tr><td>The owner takes money out for personal use</td><td>Owner drawings</td></tr>\n<tr><td>The owner puts more money into the business</td><td>Additional capital from owner</td></tr>\n<tr><td>You buy a printing machine or other equipment</td><td>Purchase equipment or machine</td></tr>\n<tr><td>You pay a bank loan instalment</td><td>Repay bank loan</td></tr>\n<tr><td>Value of paper and ink used this month</td><td>Supplies used (cost of sales)</td></tr>\n<tr><td>Wear and tear on equipment</td><td>Depreciation on equipment</td></tr>\n<tr><td>Anything else, including accounts you added</td><td>Other receipt or Other payment. For complex cases, Manual journal (advanced)</td></tr>\n</tbody></table></div></section>\n\n<section class=\"card\"><h2>5. Month-end checklist</h2>\n<ol>\n<li>Record <b>Supplies used (cost of sales)</b>: the value of paper, ink and toner used during the month.</li>\n<li>Record <b>Depreciation on equipment</b>.</li>\n<li>Open <b>Journal</b> and tick <b>Checked</b> on each entry after matching it to its receipt or invoice. Use <b>Unchecked only</b> to find what is left.</li>\n<li>Open <b>TB</b> and confirm debit and credit totals are equal.</li>\n<li>Review <b>SOPL</b> and <b>SOFP</b>.</li>\n<li>Open <b>Print</b>, tick the reports needed and press print. To save a PDF, choose <b>Save as PDF</b> as the printer in the print window.</li>\n<li>Go to <b>Settings</b> and press <b>Copy backup</b>. Paste the text into a safe file or message to yourself.</li>\n</ol></section>\n\n<section class=\"card\"><h2>6. Tips and troubleshooting</h2>\n<ul>\n<li><b>The date is not accepted.</b> Dates must fall inside the reporting month. Change the month in Settings if needed.</li>\n<li><b>I made a mistake.</b> Delete the entry in Journal (press Delete twice), then record it again correctly.</li>\n<li><b>An account cannot be deleted.</b> It still has entries or an opening balance. Remove those first.</li>\n<li><b>Rename an account.</b> Edit its name in the chart of accounts in Settings. The new name appears everywhere.</li>\n<li><b>Manual journal does not save.</b> Total debits must equal total credits.</li>\n<li><b>Restoring data.</b> In Settings, paste your backup text into the box and press <b>Load from box</b>.</li>\n</ul></section>\n\n<section class=\"card\"><h2>7. Data and security</h2>\n<ul>\n<li>All data is stored in this browser only and is not sent anywhere. If the browser data is cleared or you use another device or browser, the data will not be there. Keep backups.</li>\n<li>The login is a basic screen lock to stop casual access. It does not encrypt your data, and someone with technical knowledge and access to this device could bypass it. Also protect the device with its own password.</li>\n<li>Backup text contains your business figures. Store it somewhere private.</li>\n<li>If the browser data is cleared, the username and password return to the original ones given to you.</li>\n</ul></section>\n</div>";
+function viewManual(){ return MANUAL_HTML; }
+
+/* ---------- Login ---------- */
+var AUTH_KEY = 'bukuprint-auth', SESS_KEY = 'bukuprint-session';
+var DEF_USER = 'bukuprint', DEF_HASH = 'a7ac67f4d4c0';
+var started = false, fails = 0, lockUntil = 0;
+function hashPw(u, p){
+  var s = 'bp|' + String(u).trim().toLowerCase() + ':' + p, h1 = 0xdeadbeef, h2 = 0x41c6ce57, i, c;
+  for (i = 0; i < s.length; i++){ c = s.charCodeAt(i); h1 = Math.imul(h1 ^ c, 2654435761); h2 = Math.imul(h2 ^ c, 1597334677); }
+  h1 = Math.imul(h1 ^ (h1 >>> 16), 2246822507) ^ Math.imul(h2 ^ (h2 >>> 13), 3266489909);
+  h2 = Math.imul(h2 ^ (h2 >>> 16), 2246822507) ^ Math.imul(h1 ^ (h1 >>> 13), 3266489909);
+  return (4294967296 * (2097151 & h2) + (h1 >>> 0)).toString(16);
+}
+function getAuth(){
+  try{ var o = JSON.parse(localStorage.getItem(AUTH_KEY)); if (o && o.u && o.h) return o; }catch(e){}
+  return {u:DEF_USER, h:DEF_HASH};
+}
+function isIn(){ try{ return sessionStorage.getItem(SESS_KEY) === '1'; }catch(e){ return false; } }
+function showLogin(){
+  $('#app').hidden = true; $('#login').hidden = false;
+  setTimeout(function(){ var u = $('#lg-u'); if (u) u.focus(); }, 0);
+}
+function enterApp(){
+  $('#login').hidden = true; $('#app').hidden = false;
+  if (!started){ started = true; startApp(); } else route();
+  window.scrollTo(0, 0);
+}
+function bindAuth(){
+  $('#lgform').addEventListener('submit', function(e){
+    e.preventDefault();
+    var msg = $('#lg-msg'), now = Date.now();
+    if (now < lockUntil){ msg.textContent = 'Too many attempts. Wait ' + Math.ceil((lockUntil - now) / 1000) + ' seconds.'; return; }
+    var u = $('#lg-u').value, p = $('#lg-p').value;
+    if (hashPw(u, p) === getAuth().h){
+      fails = 0; msg.textContent = '';
+      try{ sessionStorage.setItem(SESS_KEY, '1'); }catch(err){}
+      $('#lg-p').value = ''; enterApp();
+    } else {
+      fails++;
+      if (fails >= 5){ lockUntil = now + 30000; fails = 0; msg.textContent = 'Too many attempts. Try again in 30 seconds.'; }
+      else msg.textContent = 'Wrong username or password.';
+      $('#lg-p').select();
+    }
+  });
+  $('#logout').addEventListener('click', function(){
+    try{ sessionStorage.removeItem(SESS_KEY); }catch(err){}
+    $('#lg-p').value = ''; $('#lg-msg').textContent = ''; showLogin();
+  });
+}
+function accountCard(){
+  return '<section class="card"><h2>Login</h2><p class="hint">Change the username and password used to open BukuPrint. This is a basic screen lock for this browser only.</p>' +
+    '<div class="fgrid"><label><span>Current password</span><input type="password" id="ac-cur" autocomplete="current-password"></label>' +
+    '<label><span>New username</span><input type="text" id="ac-u" autocomplete="username" autocapitalize="none" value="' + esc(getAuth().u) + '"></label>' +
+    '<label><span>New password (min. 6 characters)</span><input type="password" id="ac-p" autocomplete="new-password"></label>' +
+    '<label><span>Repeat new password</span><input type="password" id="ac-p2" autocomplete="new-password"></label></div>' +
+    '<div class="actions" style="margin-top:0"><button type="button" class="btn sm" data-act="chpw">Save login</button></div></section>';
+}
+function doChpw(){
+  var a = getAuth(), cur = $('#ac-cur').value, u = $('#ac-u').value.trim(), p = $('#ac-p').value, p2 = $('#ac-p2').value;
+  if (hashPw(a.u, cur) !== a.h){ toast('Current password is wrong'); return; }
+  if (!u){ toast('Enter a username'); return; }
+  if (p.length < 6){ toast('New password must be at least 6 characters'); return; }
+  if (p !== p2){ toast('New passwords do not match'); return; }
+  try{
+    localStorage.setItem(AUTH_KEY, JSON.stringify({u:u, h:hashPw(u, p)}));
+    ['#ac-cur', '#ac-p', '#ac-p2'].forEach(function(id){ $(id).value = ''; });
+    toast('Login updated');
+  }catch(e){ toast('Could not save the login'); }
+}
+
+/* ---------- Render and events ---------- */
+var VIEWS = {ringkasan:viewRingkasan, rekod:viewRekod, jurnal:viewJurnal, lejar:viewLejar, tb:viewTB, sopl:viewSOPL, sofp:viewSOFP, cetak:viewCetak, manual:viewManual, tetapan:viewTetapan};
+var PRINTABLE = {jurnal:1, lejar:1, tb:1, sopl:1, sofp:1};
+function render(){
+  killCharts();
+  var v = $('#view');
+  var pb = PRINTABLE[tab] ? '<div class="prbar"><a href="#cetak">More print options</a><button class="btn sm" data-act="print">Print this page</button></div>' : '';
+  v.innerHTML = (S.sample && tab !== 'tetapan' ? banner() : '') + pb + VIEWS[tab]();
+  Array.prototype.forEach.call(document.querySelectorAll('#tabs a'), function(a){
+    if (a.getAttribute('href') === '#' + tab) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current');
+  });
+  if (tab === 'ringkasan') drawCharts();
+  if (tab === 'rekod') updPrev();
+  updHeader();
+}
+function route(){
+  var h = location.hash.slice(1);
+  tab = TABS.some(function(t){ return t.id === h; }) ? h : 'ringkasan';
+  render();
+}
+function arm(key){
+  ui[key] = true; clearTimeout(timers[key]);
+  timers[key] = setTimeout(function(){ ui[key] = false; if (tab === 'tetapan' || S.sample) render(); }, 4000);
+}
+function doClear(){
+  S.entries = []; S.opening = {}; S.sample = false; S.nextId = 1; S.shop = 'Your Print Shop'; ui.clr = false;
+  resetDraft(); save(); render(); toast('Data cleared');
+}
+function bind(){
+  var view = $('#view');
+  view.addEventListener('input', function(e){
+    var t = e.target;
+    if (t.dataset.ren){
+      var nv = t.value.trim(), rc = t.dataset.ren; if (!nv) return;
+      var cu = S.custom.filter(function(x){ return x.c === rc; })[0];
+      if (cu) cu.n = nv; else { var bn = BASE.filter(function(x){ return x.c === rc; })[0]; if (nv === bn.n) delete S.ren[rc]; else S.ren[rc] = nv; }
+      rebuildAcc(); save();
+    } else if (t.dataset.k){
+      if (t.dataset.k.indexOf('f.') === 0) draft.f[t.dataset.k.slice(2)] = t.value; else draft[t.dataset.k] = t.value;
+      updPrev();
+    } else if (t.dataset.line !== undefined){
+      draft.lines[+t.dataset.line][t.dataset.col] = t.value; updPrev();
+    } else if (t.id === 'jq'){
+      ui.q = t.value; $('#jl').innerHTML = jurnalList();
+    } else if (t.dataset.op){
+      S.opening[t.dataset.op] = num(t.value); save(); var m = $('#modal'); if (m) m.textContent = rm(modalAwal());
+    } else if (t.dataset.set){
+      if (t.dataset.set === 'month'){ if (!/^\d{4}-\d{2}$/.test(t.value)) return; S.month = t.value; resetDraft(); }
+      else S[t.dataset.set] = t.value;
+      save(); updHeader();
+    }
+  });
+  view.addEventListener('change', function(e){
+    var t = e.target;
+    if (t.dataset.pr){ ui.pr[t.dataset.pr] = t.checked; render(); }
+    else if (t.id === 'f-tpl'){ setTpl(t.value); render(); }
+    else if (t.id === 'jun'){ ui.unchecked = t.checked; $('#jl').innerHTML = jurnalList(); }
+    else if (t.id === 'lacc'){ ui.lacc = t.value; render(); }
+    else if (t.dataset.set === 'month'){ render(); }
+  });
+  view.addEventListener('submit', function(e){ e.preventDefault(); if (e.target.id === 'frm') saveEntry(); });
+  view.addEventListener('click', function(e){
+    var b = e.target.closest('[data-act]'); if (!b) return;
+    var act = b.dataset.act, id = +b.dataset.id;
+    if (act === 'chk'){
+      S.entries.forEach(function(x){ if (x.id === id) x.chk = b.checked; }); save();
+    } else if (act === 'del'){
+      if (ui.del !== id){ ui.del = id; clearTimeout(timers.del); timers.del = setTimeout(function(){ ui.del = null; if (tab === 'jurnal') render(); }, 3500); render(); }
+      else { S.entries = S.entries.filter(function(x){ return x.id !== id; }); ui.del = null; save(); render(); toast('Entry deleted'); }
+    } else if (act === 'addline'){ draft.lines.push({a:'',dr:'',cr:''}); render(); }
+    else if (act === 'rmline'){ if (draft.lines.length > 2){ draft.lines.splice(+b.dataset.i, 1); render(); } }
+    else if (act === 'print'){ doPrint(); }
+    else if (act === 'addacc'){ addAcc(); }
+    else if (act === 'toggleoa'){ ui.oaOpen = !ui.oaOpen; render(); }
+    else if (act === 'addoa'){ addOpenAcc(); }
+    else if (act === 'rmoa'){ delete S.opening[b.dataset.c]; save(); render(); }
+    else if (act === 'delacc'){
+      var dc = b.dataset.c;
+      if (ui.delc !== dc){ ui.delc = dc; clearTimeout(timers.delc); timers.delc = setTimeout(function(){ ui.delc = null; if (tab === 'tetapan') render(); }, 3500); render(); }
+      else if (usedAcc(dc)){ ui.delc = null; render(); toast('This account has entries or an opening balance, so it cannot be deleted'); }
+      else { S.custom = S.custom.filter(function(x){ return x.c !== dc; }); delete S.opening[dc]; ui.delc = null; if (ui.lacc === dc) ui.lacc = 'all'; rebuildAcc(); resetDraft(); save(); render(); toast('Account deleted'); }
+    }
+    else if (act === 'chpw'){ doChpw(); }
+    else if (act === 'clear'){ if (!ui.clr){ arm('clr'); render(); } else doClear(); }
+    else if (act === 'backup'){
+      var ta = $('#bk'); ta.value = JSON.stringify(S); ta.select();
+      try{ navigator.clipboard.writeText(ta.value).then(function(){ toast('Backup copied'); }, function(){ toast('Text selected, press copy'); }); }catch(err){ toast('Text selected, press copy'); }
+    } else if (act === 'restore'){
+      try{
+        var o = JSON.parse($('#bk').value);
+        if (!o || !Array.isArray(o.entries) || !o.opening || !/^\d{4}-\d{2}$/.test(o.month || '')) throw new Error('bad');
+        S = o; S.custom = S.custom || []; S.ren = S.ren || {}; rebuildAcc(); if (!S.nextId) S.nextId = S.entries.reduce(function(m,x){ return Math.max(m, x.id); }, 0) + 1;
+        save(); resetDraft(); render(); toast('Data restored');
+      }catch(err){ toast('Invalid backup'); }
+    }
+  });
+  if (window.matchMedia){
+    var mq = window.matchMedia('(prefers-color-scheme: dark)');
+    var re = function(){ if (tab === 'ringkasan') render(); };
+    if (mq.addEventListener) mq.addEventListener('change', re);
+  }
+  new MutationObserver(function(){ if (tab === 'ringkasan') render(); }).observe(document.documentElement, {attributes:true, attributeFilter:['data-theme']});
+}
+function buildNav(){
+  $('#tabs').innerHTML = TABS.map(function(t){ return '<a href="#' + t.id + '">' + t.label + '</a>'; }).join('');
+}
+function startApp(){
+  S = load() || makeSeed();
+  S.custom = S.custom || []; S.ren = S.ren || {}; rebuildAcc();
+  resetDraft();
+  buildNav(); bind(); route();
+  window.addEventListener('hashchange', function(){ route(); window.scrollTo(0, 0); });
+}
+if (typeof module !== 'undefined' && module.exports){
+  module.exports = {setup:function(){ S = makeSeed(); resetDraft(); }, report:report, all:all, daily:daily, tAcc:tAcc, S:function(){ return S; },
+    views:function(){ return VIEWS; }, tpl:TPL, setDraft:function(f){ f(draft, S); }, saveEntry:saveEntry};
+} else { bindAuth(); if (isIn()) enterApp(); else showLogin(); }
+</script>
+
+</body></html>
